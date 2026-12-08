@@ -30,8 +30,8 @@ export default async function Page() {
     summary: post.properties?.summary?.rich_text?.[0]?.plain_text ?? '',
     tags: post.properties?.tags?.multi_select?.map((t) => t.name) ?? [],
     category: post.properties?.category?.select?.name ?? '',
-    // Listed and sorted by creation time, so newly created posts surface first.
-    date: post.created_time,
+    // Listed and sorted by Notion `date` property (falling back to creation time).
+    date: post.properties?.date?.date?.start ?? post.created_time,
   }));
 
   return (
