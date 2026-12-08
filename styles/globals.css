@@ -2,6 +2,7 @@ html,
 body {
   padding: 0;
   margin: 0;
+  scroll-behavior: smooth;
   /* Serif for reading text, matching the headings. Form controls don't
      inherit font-family, so search/sort/tag stay sans by default. */
   font-family: var(--font-serif), 'Noto Serif KR', Georgia, serif;

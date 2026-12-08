@@ -1,4 +1,4 @@
-import { getDatabase, getPageBySlugAnyType } from '../lib/notion';
+import { getDatabase, getLatestEditedTime, getPageBySlugAnyType } from '../lib/notion';
 import { SITE_URL } from '../lib/site';
 
 export const revalidate = 3600; // 1 hour — new posts reach crawlers quickly
@@ -26,7 +26,7 @@ export default async function sitemap() {
   }
 
   return [
-    { url: SITE_URL, lastModified: database[0]?.last_edited_time ?? new Date() },
+    { url: SITE_URL, lastModified: getLatestEditedTime(database) ?? new Date() },
     { url: `${SITE_URL}/about`, lastModified: aboutModified ?? new Date() },
     ...posts,
   ];

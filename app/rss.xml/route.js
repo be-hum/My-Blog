@@ -1,4 +1,4 @@
-import { getDatabase } from '../../lib/notion';
+import { getDatabase, getLatestEditedTime } from '../../lib/notion';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../../lib/site';
 
 export const revalidate = 3600; // 1 hour
@@ -36,7 +36,7 @@ ${post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`).join('\
     </item>`;
     });
 
-  const lastBuildDate = new Date(database[0]?.last_edited_time ?? Date.now()).toUTCString();
+  const lastBuildDate = new Date(getLatestEditedTime(database) ?? Date.now()).toUTCString();
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

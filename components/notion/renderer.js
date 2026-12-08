@@ -2,6 +2,8 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 
 import Text from '../text';
+import CodeBlock from '../code-block';
+import { getHeadingId } from '../../lib/headings';
 import styles from '../../styles/post.module.css';
 
 export function renderBlock(block) {
@@ -26,25 +28,25 @@ export function renderBlock(block) {
       );
     case 'heading_1':
       return (
-        <h1>
+        <h1 id={getHeadingId(id)}>
           <Text title={value.rich_text} />
         </h1>
       );
     case 'heading_2':
       return (
-        <h2>
+        <h2 id={getHeadingId(id)}>
           <Text title={value.rich_text} />
         </h2>
       );
     case 'heading_3':
       return (
-        <h3>
+        <h3 id={getHeadingId(id)}>
           <Text title={value.rich_text} />
         </h3>
       );
     case 'heading_4':
       return (
-        <h4>
+        <h4 id={getHeadingId(id)}>
           <Text title={value.rich_text} />
         </h4>
       );
@@ -134,11 +136,11 @@ export function renderBlock(block) {
       );
     case 'code':
       return (
-        <pre className={styles.pre}>
-          <code className={styles.code_block} key={id}>
-            {value.rich_text?.map((t) => t.plain_text).join('') ?? ''}
-          </code>
-        </pre>
+        <CodeBlock
+          key={id}
+          code={value.rich_text?.map((t) => t.plain_text).join('') ?? ''}
+          language={value.language}
+        />
       );
     case 'file': {
       const rawFileUrl = value.type === 'external' ? value.external.url : value.file.url;

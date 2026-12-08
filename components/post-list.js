@@ -1,13 +1,31 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import styles from '../app/index.module.css';
 
 export default function PostList({ posts }) {
-  const [order, setOrder] = useState('desc');
-  const [activeTag, setActiveTag] = useState(null);
-  const [query, setQuery] = useState('');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const order = searchParams.get('sort') === 'asc' ? 'asc' : 'desc';
+  const activeTag = searchParams.get('tag') || null;
+  const query = searchParams.get('q') || '';
+
+  const updateParams = (updates) => {
+    const params = new URLSearchParams(searchParams.toString());
+    Object.entries(updates).forEach(([key, value]) => {
+      if (!value || (key === 'sort' && value === 'desc')) {
+        params.delete(key);
+      } else {
+        params.set(key, value);
+      }
+    });
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
 
   const allTags = useMemo(() => {
     const counts = {};
@@ -34,14 +52,14 @@ export default function PostList({ posts }) {
       <div className={styles.controls}>
         <input
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => updateParams({ q: e.target.value })}
           placeholder="제목·요약 검색"
           className={styles.search}
         />
         <button
           type="button"
           className={styles.sortButton}
-          onClick={() => setOrder(order === 'desc' ? 'asc' : 'desc')}
+          onClick={() => updateParams({ sort: order === 'desc' ? 'asc' : 'desc' })}
         >
           {order === 'desc' ? '최신순 ↓' : '오래된순 ↑'}
         </button>
@@ -50,7 +68,7 @@ export default function PostList({ posts }) {
       <div className={styles.tags}>
         <button
           type="button"
-          onClick={() => setActiveTag(null)}
+          onClick={() => updateParams({ tag: null })}
           className={[styles.tag, activeTag ? '' : styles.tagActive].join(' ')}
         >
           {`전체 ${posts.length}`}
@@ -59,7 +77,7 @@ export default function PostList({ posts }) {
           <button
             type="button"
             key={tag}
-            onClick={() => setActiveTag(tag === activeTag ? null : tag)}
+            onClick={() => updateParams({ tag: tag === activeTag ? null : tag })}
             className={[styles.tag, tag === activeTag ? styles.tagActive : ''].join(' ')}
           >
             {`${tag} ${count}`}

@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { getDatabase } from '../lib/notion';
 import styles from './index.module.css';
@@ -29,8 +30,8 @@ export default async function Page() {
     summary: post.properties?.summary?.rich_text?.[0]?.plain_text ?? '',
     tags: post.properties?.tags?.multi_select?.map((t) => t.name) ?? [],
     category: post.properties?.category?.select?.name ?? '',
-    // Listed and sorted by last edit, so recently updated posts surface first.
-    date: post.last_edited_time,
+    // Listed and sorted by creation time, so newly created posts surface first.
+    date: post.created_time,
   }));
 
   return (
@@ -45,7 +46,9 @@ export default async function Page() {
           <p>정리된 학습 내용을 기록하는 블로그입니다.</p>
         </header>
 
-        <PostList posts={posts} />
+        <Suspense fallback={null}>
+          <PostList posts={posts} />
+        </Suspense>
       </main>
     </div>
   );

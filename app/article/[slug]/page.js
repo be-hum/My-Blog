@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBlocks, getDatabase, getPageFromSlug } from '../../../lib/notion';
 import Text from '../../../components/text';
+import ThemeToggle from '../../../components/theme-toggle';
 import { renderBlock } from '../../../components/notion/renderer';
+import { extractHeadings } from '../../../lib/headings';
 import styles from '../../../styles/post.module.css';
 import {
   OG_IMAGE, SITE_NAME, buildOpenGraph,
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }) {
   const keywords = tags
     .map((t) => t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim())
     .filter(Boolean);
-  const date = page.properties?.date?.date?.start;
+  const date = page.properties?.date?.date?.start ?? page.created_time;
 
   return {
     title,
@@ -59,26 +61,94 @@ export async function generateMetadata({ params }) {
   };
 }
 
+function toPostLink(post) {
+  const postSlug = post?.properties?.slug?.rich_text?.[0]?.plain_text;
+  if (!postSlug) return null;
+  return {
+    slug: postSlug,
+    title: post.properties?.title?.title?.[0]?.plain_text ?? '(제목 없음)',
+  };
+}
+
 export default async function Page({ params }) {
   const slug = decodeURIComponent(params?.slug ?? '');
   const page = await getPageFromSlug(slug);
   if (!page?.id) notFound();
-  const blocks = await getBlocks(page.id);
+  const [blocks, database] = await Promise.all([
+    getBlocks(page.id),
+    getDatabase(),
+  ]);
   if (!blocks) notFound();
 
+  const postDate = page.properties?.date?.date?.start ?? page.created_time;
+  const tags = page.properties?.tags?.multi_select?.map((t) => t.name) ?? [];
+  const headings = extractHeadings(blocks);
+
+  const currentIndex = database.findIndex((p) => p.id === page.id);
+  const newerPost = currentIndex > 0 ? toPostLink(database[currentIndex - 1]) : null;
+  const olderPost = currentIndex >= 0 && currentIndex < database.length - 1
+    ? toPostLink(database[currentIndex + 1])
+    : null;
+
   return (
-    <article className={styles.container}>
+    <article id="top" className={styles.container}>
+      <nav className={styles.topNav}>
+        <Link href="/" className={styles.back}>
+          ← 목록으로
+        </Link>
+        <ThemeToggle />
+      </nav>
       <h1 className={styles.name}>
         <Text title={page.properties?.title?.title} />
       </h1>
+      <p className={styles.meta}>
+        {new Date(postDate).toLocaleDateString('ko-KR')}
+        {tags.length > 0 && ` · ${tags.join(', ')}`}
+      </p>
+      {headings.length >= 2 && (
+        <nav className={styles.toc} aria-label="목차">
+          <p className={styles.tocTitle}>목차</p>
+          <ul className={styles.tocList}>
+            {headings.map((h) => (
+              <li key={h.id} className={styles[`tocLevel${h.level}`]}>
+                <a href={`#${h.id}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <section>
         {blocks.map((block) => (
           <Fragment key={block.id}>{renderBlock(block)}</Fragment>
         ))}
+      </section>
+      {(olderPost || newerPost) && (
+        <nav className={styles.postNav} aria-label="글 이동">
+          {olderPost ? (
+            <Link href={`/article/${olderPost.slug}`} className={styles.postNavItem}>
+              <span className={styles.postNavLabel}>← 이전 글</span>
+              <span className={styles.postNavTitle}>{olderPost.title}</span>
+            </Link>
+          ) : <span />}
+          {newerPost ? (
+            <Link
+              href={`/article/${newerPost.slug}`}
+              className={[styles.postNavItem, styles.postNavNext].join(' ')}
+            >
+              <span className={styles.postNavLabel}>다음 글 →</span>
+              <span className={styles.postNavTitle}>{newerPost.title}</span>
+            </Link>
+          ) : <span />}
+        </nav>
+      )}
+      <div className={styles.bottomBar}>
         <Link href="/" className={styles.back}>
           ← 목록으로
         </Link>
-      </section>
+        <a href="#top" className={styles.back}>
+          ↑ 맨 위로
+        </a>
+      </div>
     </article>
   );
 }
