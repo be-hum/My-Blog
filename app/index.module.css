@@ -143,6 +143,7 @@
 .tag:hover {
   color: var(--fg);
   background: var(--surface);
+  text-decoration: none;
 }
 
 .tagActive {
@@ -153,6 +154,7 @@
 .tagActive:hover {
   color: var(--bg);
   background: var(--fg);
+  text-decoration: none;
 }
 
 .tagCount {
@@ -187,6 +189,7 @@
 .resetButton:hover {
   color: var(--fg);
   border-color: var(--fg);
+  text-decoration: none;
 }
 
 .empty {

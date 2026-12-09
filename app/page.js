@@ -1,4 +1,5 @@
 import { getDatabase } from '../lib/notion';
+import { comparePostsDesc, normalizePost } from '../lib/posts';
 import styles from './index.module.css';
 import PostList from '../components/post-list';
 import { SITE_NAME, buildOpenGraph } from '../lib/site';
@@ -20,16 +21,7 @@ export const metadata = {
 export default async function Page() {
   const database = await getDatabase();
 
-  const posts = database.map((post) => ({
-    id: post.id,
-    title: post.properties?.title?.title?.[0]?.plain_text ?? '(제목 없음)',
-    slug: post.properties?.slug?.rich_text?.[0]?.plain_text ?? '',
-    summary: post.properties?.summary?.rich_text?.[0]?.plain_text ?? '',
-    tags: post.properties?.tags?.multi_select?.map((t) => t.name) ?? [],
-    category: post.properties?.category?.select?.name ?? '',
-    // Listed and sorted by Notion `date` property (falling back to creation time).
-    date: post.properties?.date?.date?.start ?? post.created_time,
-  }));
+  const posts = database.map(normalizePost).sort(comparePostsDesc);
 
   return (
     <div>

@@ -2,18 +2,17 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { comparePostsAsc, comparePostsDesc } from '../lib/posts';
 import styles from '../app/index.module.css';
 
-export default function PostList({ posts }) {
+export default function PostList({ posts, initialTag = null, tagCounts = null }) {
   const [order, setOrder] = useState('desc');
-  const [activeTag, setActiveTag] = useState(null);
   const [query, setQuery] = useState('');
 
   useEffect(() => {
     const syncFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       setOrder(params.get('sort') === 'asc' ? 'asc' : 'desc');
-      setActiveTag(params.get('tag') || null);
       setQuery(params.get('q') || '');
     };
     syncFromUrl();
@@ -26,16 +25,13 @@ export default function PostList({ posts }) {
     if ('sort' in updates) {
       nextOrder = updates.sort === 'asc' ? 'asc' : 'desc';
     }
-    const nextTag = 'tag' in updates ? (updates.tag || null) : activeTag;
     const nextQuery = 'q' in updates ? (updates.q || '') : query;
 
     setOrder(nextOrder);
-    setActiveTag(nextTag);
     setQuery(nextQuery);
 
     const params = new URLSearchParams();
     if (nextOrder === 'asc') params.set('sort', 'asc');
-    if (nextTag) params.set('tag', nextTag);
     if (nextQuery) params.set('q', nextQuery);
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -43,26 +39,28 @@ export default function PostList({ posts }) {
   };
 
   const allTags = useMemo(() => {
+    if (tagCounts) return tagCounts;
     const counts = {};
     posts.forEach((p) => p.tags.forEach((t) => { counts[t] = (counts[t] || 0) + 1; }));
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  }, [posts]);
+  }, [posts, tagCounts]);
+
+  const totalCount = useMemo(() => {
+    if (!tagCounts) return posts.length;
+    return tagCounts.reduce((max, [, c]) => Math.max(max, c), posts.length);
+  }, [tagCounts, posts.length]);
 
   const visible = useMemo(() => {
-    const filtered = posts.filter((p) => {
-      const tagOk = !activeTag || p.tags.includes(activeTag);
-      const q = query.trim().toLowerCase();
-      const queryOk = !q
-        || p.title.toLowerCase().includes(q)
-        || p.summary.toLowerCase().includes(q);
-      return tagOk && queryOk;
-    });
-    return filtered.sort((a, b) => (order === 'desc'
-      ? new Date(b.date) - new Date(a.date)
-      : new Date(a.date) - new Date(b.date)));
-  }, [posts, activeTag, query, order]);
+    const q = query.trim().toLowerCase();
+    const filtered = posts.filter((p) => (
+      !q
+      || p.title.toLowerCase().includes(q)
+      || p.summary.toLowerCase().includes(q)
+    ));
+    return [...filtered].sort(order === 'desc' ? comparePostsDesc : comparePostsAsc);
+  }, [posts, query, order]);
 
-  const hasFilter = Boolean(activeTag || query.trim());
+  const hasFilter = Boolean(initialTag || query.trim());
 
   return (
     <div className={styles.layout}>
@@ -85,24 +83,22 @@ export default function PostList({ posts }) {
 
         <p className={styles.sidebarLabel}>태그</p>
         <div className={styles.tags}>
-          <button
-            type="button"
-            onClick={() => updateParams({ tag: null })}
-            className={[styles.tag, activeTag ? '' : styles.tagActive].join(' ')}
+          <Link
+            href="/"
+            className={[styles.tag, initialTag ? '' : styles.tagActive].join(' ')}
           >
             <span>전체</span>
-            <span className={styles.tagCount}>{posts.length}</span>
-          </button>
+            {!tagCounts && <span className={styles.tagCount}>{totalCount}</span>}
+          </Link>
           {allTags.map(([tag, count]) => (
-            <button
-              type="button"
+            <Link
               key={tag}
-              onClick={() => updateParams({ tag: tag === activeTag ? null : tag })}
-              className={[styles.tag, tag === activeTag ? styles.tagActive : ''].join(' ')}
+              href={`/tag/${encodeURIComponent(tag)}`}
+              className={[styles.tag, tag === initialTag ? styles.tagActive : ''].join(' ')}
             >
               <span>{tag}</span>
               <span className={styles.tagCount}>{count}</span>
-            </button>
+            </Link>
           ))}
         </div>
       </aside>
@@ -110,17 +106,23 @@ export default function PostList({ posts }) {
       <section className={styles.feed}>
         <div className={styles.feedHeader}>
           <p className={styles.count}>
-            {activeTag ? `${activeTag} · ` : ''}
+            {initialTag ? `${initialTag} · ` : ''}
             {`${visible.length}개의 글`}
           </p>
           {hasFilter && (
-            <button
-              type="button"
-              className={styles.resetButton}
-              onClick={() => updateParams({ tag: null, q: null })}
-            >
-              필터 초기화
-            </button>
+            initialTag ? (
+              <Link href="/" className={styles.resetButton}>
+                전체 글 보기
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className={styles.resetButton}
+                onClick={() => updateParams({ q: null })}
+              >
+                필터 초기화
+              </button>
+            )
           )}
         </div>
 

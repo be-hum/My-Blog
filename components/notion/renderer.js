@@ -147,7 +147,7 @@ export function renderBlock(block, options = {}) {
       const src = value.type === 'external'
         ? value.external.url
         : `/api/notion-asset?blockId=${id}`;
-      const caption = value.caption ? value.caption[0]?.plain_text : '';
+      const caption = value.caption?.map((t) => t.plain_text).join('') ?? '';
       return (
         <figure>
           <img src={src} alt={caption || title || ''} loading="lazy" />

@@ -7,6 +7,7 @@ import ReadingProgress from '../../../components/reading-progress';
 import { renderBlock } from '../../../components/notion/renderer';
 import { extractHeadings } from '../../../lib/headings';
 import { buildPageSlugMap } from '../../../lib/notion-links';
+import { comparePostsDesc, normalizePost } from '../../../lib/posts';
 import styles from '../../../styles/post.module.css';
 import {
   OG_IMAGE, SITE_NAME, buildOpenGraph,
@@ -62,15 +63,6 @@ export async function generateMetadata({ params }) {
   };
 }
 
-function toPostLink(post) {
-  const postSlug = post?.properties?.slug?.rich_text?.[0]?.plain_text;
-  if (!postSlug) return null;
-  return {
-    slug: postSlug,
-    title: post.properties?.title?.title?.[0]?.plain_text ?? '(제목 없음)',
-  };
-}
-
 export default async function Page({ params }) {
   const slug = decodeURIComponent(params?.slug ?? '');
   const page = await getPageFromSlug(slug);
@@ -81,95 +73,145 @@ export default async function Page({ params }) {
   ]);
   if (!blocks) notFound();
 
-  const postTitle = page.properties?.title?.title?.[0]?.plain_text ?? '';
-  const postDate = page.properties?.date?.date?.start ?? page.created_time;
-  const tags = page.properties?.tags?.multi_select?.map((t) => t.name) ?? [];
+  const currentPost = normalizePost(page);
+  const allPosts = database.map(normalizePost).filter((p) => p.slug).sort(comparePostsDesc);
   const headings = extractHeadings(blocks);
   const pageSlugMap = buildPageSlugMap(database);
-  const renderOptions = { pageSlugMap, title: postTitle };
+  const renderOptions = { pageSlugMap, title: currentPost.title };
 
-  const currentIndex = database.findIndex((p) => p.id === page.id);
-  const newerPost = currentIndex > 0 ? toPostLink(database[currentIndex - 1]) : null;
-  const olderPost = currentIndex >= 0 && currentIndex < database.length - 1
-    ? toPostLink(database[currentIndex + 1])
-    : null;
+  let seriesPosts = [];
+  let seriesIndex = -1;
+  let prevPost = null;
+  let nextPost = null;
+
+  if (currentPost.series) {
+    seriesPosts = allPosts
+      .filter((p) => p.series === currentPost.series)
+      .sort((a, b) => (
+        (a.seriesOrder ?? Number.MAX_SAFE_INTEGER)
+          - (b.seriesOrder ?? Number.MAX_SAFE_INTEGER)
+        || a.createdTime.localeCompare(b.createdTime)
+      ));
+    seriesIndex = seriesPosts.findIndex((p) => p.slug === currentPost.slug);
+    prevPost = seriesIndex > 0 ? seriesPosts[seriesIndex - 1] : null;
+    nextPost = seriesIndex >= 0 && seriesIndex < seriesPosts.length - 1
+      ? seriesPosts[seriesIndex + 1]
+      : null;
+  } else {
+    const dateIndex = allPosts.findIndex((p) => p.slug === currentPost.slug);
+    prevPost = dateIndex >= 0 && dateIndex < allPosts.length - 1
+      ? allPosts[dateIndex + 1]
+      : null;
+    nextPost = dateIndex > 0 ? allPosts[dateIndex - 1] : null;
+  }
 
   return (
     <>
       <ReadingProgress />
       <div id="top" className={styles.articleLayout}>
-        <article className={styles.container}>
-          <Link href="/" className={styles.back}>
-            ← 목록으로
-          </Link>
-          <h1 className={styles.name}>
-            <Text title={page.properties?.title?.title} />
-          </h1>
-          <p className={styles.meta}>
-            <time dateTime={postDate}>
-              {new Date(postDate).toLocaleDateString('ko-KR')}
-            </time>
-            {tags.length > 0 && ` · ${tags.join(', ')}`}
-          </p>
-          {headings.length >= 2 && (
-            <nav className={[styles.toc, styles.tocInline].join(' ')} aria-label="목차">
-              <p className={styles.tocTitle}>목차</p>
-              <ul className={styles.tocList}>
-                {headings.map((h) => (
-                  <li key={h.id} className={styles[`tocLevel${h.level}`]}>
-                    <a href={`#${h.id}`}>{h.text}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-          <section className={styles.body}>
-            {blocks.map((block) => (
-              <Fragment key={block.id}>{renderBlock(block, renderOptions)}</Fragment>
-            ))}
-          </section>
-          {(olderPost || newerPost) && (
-            <nav className={styles.postNav} aria-label="글 이동">
-              {olderPost ? (
-                <Link href={`/article/${olderPost.slug}`} className={styles.postNavItem}>
-                  <span className={styles.postNavLabel}>← 이전 글</span>
-                  <span className={styles.postNavTitle}>{olderPost.title}</span>
-                </Link>
-              ) : <span />}
-              {newerPost ? (
-                <Link
-                  href={`/article/${newerPost.slug}`}
-                  className={[styles.postNavItem, styles.postNavNext].join(' ')}
-                >
-                  <span className={styles.postNavLabel}>다음 글 →</span>
-                  <span className={styles.postNavTitle}>{newerPost.title}</span>
-                </Link>
-              ) : <span />}
-            </nav>
-          )}
-          <div className={styles.bottomBar}>
+        <div className={styles.articleMain}>
+          <header className={styles.articleHeader}>
             <Link href="/" className={styles.back}>
               ← 목록으로
             </Link>
-            <a href="#top" className={styles.back}>
-              ↑ 맨 위로
-            </a>
-          </div>
-        </article>
-        {headings.length >= 2 && (
-          <aside className={styles.tocSidebar} aria-label="목차">
-            <nav className={styles.toc}>
-              <p className={styles.tocTitle}>목차</p>
-              <ul className={styles.tocList}>
-                {headings.map((h) => (
-                  <li key={h.id} className={styles[`tocLevel${h.level}`]}>
-                    <a href={`#${h.id}`}>{h.text}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </aside>
-        )}
+            <h1 className={styles.name}>
+              <Text title={page.properties?.title?.title} />
+            </h1>
+            {currentPost.series && seriesIndex >= 0 && (
+              <p className={styles.seriesBadge}>
+                {`시리즈: ${currentPost.series} (${seriesIndex + 1}/${seriesPosts.length})`}
+              </p>
+            )}
+            <div className={styles.meta}>
+              <time dateTime={currentPost.date}>
+                {new Date(currentPost.date).toLocaleDateString('ko-KR')}
+              </time>
+              {currentPost.tags.length > 0 && (
+                <div className={styles.metaTags}>
+                  {currentPost.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/tag/${encodeURIComponent(tag)}`}
+                      className={styles.metaTagLink}
+                    >
+                      {`#${tag}`}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </header>
+
+          {headings.length >= 2 && (
+            <aside className={styles.tocWrapper} aria-label="목차">
+              <nav className={styles.toc}>
+                <p className={styles.tocTitle}>목차</p>
+                <ul className={styles.tocList}>
+                  {headings.map((h) => (
+                    <li key={h.id} className={styles[`tocLevel${h.level}`]}>
+                      <a href={`#${h.id}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </aside>
+          )}
+
+          <article className={styles.container}>
+            <section className={styles.body}>
+              {blocks.map((block) => (
+                <Fragment key={block.id}>{renderBlock(block, renderOptions)}</Fragment>
+              ))}
+            </section>
+
+            {currentPost.series && seriesPosts.length > 0 && (
+              <section className={styles.seriesBox} aria-label="시리즈 글 목록">
+                <p className={styles.seriesBoxTitle}>{`시리즈: ${currentPost.series}`}</p>
+                <ol className={styles.seriesList}>
+                  {seriesPosts.map((item) => (
+                    <li key={item.id} className={styles.seriesItem}>
+                      {item.slug === currentPost.slug ? (
+                        <strong className={styles.seriesCurrent}>{item.title}</strong>
+                      ) : (
+                        <Link href={`/article/${item.slug}`}>{item.title}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {(prevPost || nextPost) && (
+              <nav className={styles.postNav} aria-label="글 이동">
+                {prevPost ? (
+                  <Link href={`/article/${prevPost.slug}`} className={styles.postNavItem}>
+                    <span className={styles.postNavLabel}>
+                      {currentPost.series ? '← 이전 편' : '← 이전 글'}
+                    </span>
+                    <span className={styles.postNavTitle}>{prevPost.title}</span>
+                  </Link>
+                ) : <span />}
+                {nextPost ? (
+                  <Link
+                    href={`/article/${nextPost.slug}`}
+                    className={[styles.postNavItem, styles.postNavNext].join(' ')}
+                  >
+                    <span className={styles.postNavLabel}>
+                      {currentPost.series ? '다음 편 →' : '다음 글 →'}
+                    </span>
+                    <span className={styles.postNavTitle}>{nextPost.title}</span>
+                  </Link>
+                ) : <span />}
+              </nav>
+            )}
+
+            <div className={styles.bottomBar}>
+              <a href="#top" className={styles.back}>
+                ↑ 맨 위로
+              </a>
+            </div>
+          </article>
+        </div>
       </div>
     </>
   );
