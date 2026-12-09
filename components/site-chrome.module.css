@@ -9,9 +9,10 @@
 }
 
 .headerInner {
-  max-width: 720px;
+  width: 100%;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 14px clamp(20px, 4vw, 48px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,9 +20,9 @@
 }
 
 .brand {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--fg);
 }
 
@@ -33,7 +34,7 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
 .navLink {
@@ -48,10 +49,54 @@
   text-decoration: none;
 }
 
+.translateGroup {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.translateBtn {
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.translateBtn + .translateBtn {
+  border-left: 1px solid var(--border);
+}
+
+.translateBtn:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.translateBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.translateBtnActive {
+  color: var(--bg);
+  background: var(--fg);
+}
+
+.translateBtnActive:hover:not(:disabled) {
+  color: var(--bg);
+  background: var(--fg);
+}
+
 .footer {
-  max-width: 720px;
+  width: 100%;
+  max-width: 1280px;
   margin: 5rem auto 0;
-  padding: 2rem 24px 3rem;
+  padding: 2rem clamp(20px, 4vw, 48px) 3rem;
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;

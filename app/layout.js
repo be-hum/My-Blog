@@ -53,7 +53,7 @@ export default function RootLayout({ children }) {
       <body className={`${notoSansKr.variable} ${notoSerifKr.variable}`}>
         <Providers>
           <SiteHeader />
-          {children}
+          <div id="page-content">{children}</div>
           <SiteFooter />
         </Providers>
         <Analytics />
