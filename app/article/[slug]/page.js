@@ -101,18 +101,12 @@ export default async function Page({ params }) {
           <h1 className={styles.name}>
             <Text title={page.properties?.title?.title} />
           </h1>
-          <div className={styles.meta}>
+          <p className={styles.meta}>
             <time dateTime={postDate}>
               {new Date(postDate).toLocaleDateString('ko-KR')}
             </time>
-            {tags.length > 0 && (
-              <div className={styles.metaTags}>
-                {tags.map((tag) => (
-                  <span key={tag} className={styles.metaTag}>{tag}</span>
-                ))}
-              </div>
-            )}
-          </div>
+            {tags.length > 0 && ` · ${tags.join(', ')}`}
+          </p>
           {headings.length >= 2 && (
             <nav className={[styles.toc, styles.tocInline].join(' ')} aria-label="목차">
               <p className={styles.tocTitle}>목차</p>

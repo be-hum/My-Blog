@@ -97,13 +97,7 @@ export default function PostList({ posts }) {
                 <time dateTime={post.date}>
                   {new Date(post.date).toLocaleDateString('ko-KR')}
                 </time>
-                {post.tags.length > 0 && (
-                  <div className={styles.postTags}>
-                    {post.tags.map((tag) => (
-                      <span key={tag} className={styles.postTag}>{tag}</span>
-                    ))}
-                  </div>
-                )}
+                {post.tags.length > 0 && ` · ${post.tags.join(', ')}`}
               </div>
             </Link>
           </li>
