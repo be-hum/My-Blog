@@ -5,4 +5,14 @@ module.exports = {
   experimental: {
     cpus: 1,
   },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'computudy-note.vercel.app' }],
+        destination: 'https://computudy-note.is-a.dev/:path*',
+        statusCode: 301,
+      },
+    ];
+  },
 };

@@ -1,30 +1,45 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import styles from '../app/index.module.css';
 
 export default function PostList({ posts }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [order, setOrder] = useState('desc');
+  const [activeTag, setActiveTag] = useState(null);
+  const [query, setQuery] = useState('');
 
-  const order = searchParams.get('sort') === 'asc' ? 'asc' : 'desc';
-  const activeTag = searchParams.get('tag') || null;
-  const query = searchParams.get('q') || '';
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      setOrder(params.get('sort') === 'asc' ? 'asc' : 'desc');
+      setActiveTag(params.get('tag') || null);
+      setQuery(params.get('q') || '');
+    };
+    syncFromUrl();
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, []);
 
   const updateParams = (updates) => {
-    const params = new URLSearchParams(searchParams.toString());
-    Object.entries(updates).forEach(([key, value]) => {
-      if (!value || (key === 'sort' && value === 'desc')) {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-    });
+    let nextOrder = order;
+    if ('sort' in updates) {
+      nextOrder = updates.sort === 'asc' ? 'asc' : 'desc';
+    }
+    const nextTag = 'tag' in updates ? (updates.tag || null) : activeTag;
+    const nextQuery = 'q' in updates ? (updates.q || '') : query;
+
+    setOrder(nextOrder);
+    setActiveTag(nextTag);
+    setQuery(nextQuery);
+
+    const params = new URLSearchParams();
+    if (nextOrder === 'asc') params.set('sort', 'asc');
+    if (nextTag) params.set('tag', nextTag);
+    if (nextQuery) params.set('q', nextQuery);
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
   };
 
   const allTags = useMemo(() => {

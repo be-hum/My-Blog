@@ -4,23 +4,51 @@ import Link from 'next/link';
 import Text from '../text';
 import CodeBlock from '../code-block';
 import { getHeadingId } from '../../lib/headings';
+import { resolveNotionHref } from '../../lib/notion-links';
 import styles from '../../styles/post.module.css';
 
-export function renderBlock(block) {
+function renderChildBlocks(children = [], options = {}) {
+  const grouped = [];
+  children.forEach((child) => {
+    if (child.type === 'bulleted_list_item' || child.type === 'numbered_list_item') {
+      const listType = child.type === 'numbered_list_item' ? 'numbered_list' : 'bulleted_list';
+      const prev = grouped[grouped.length - 1];
+      if (prev?.type === listType) {
+        prev[listType].children.push(child);
+      } else {
+        grouped.push({
+          id: `nested-${child.id}`,
+          type: listType,
+          [listType]: { children: [child] },
+        });
+      }
+    } else {
+      grouped.push(child);
+    }
+  });
+
+  return grouped.map((child) => (
+    // eslint-disable-next-line no-use-before-define
+    <Fragment key={child.id}>{renderBlock(child, options)}</Fragment>
+  ));
+}
+
+export function renderBlock(block, options = {}) {
   const { type, id } = block;
   const value = block[type];
+  const { pageSlugMap, title } = options;
 
   switch (type) {
     case 'paragraph':
       return (
         <>
           <p>
-            <Text title={value.rich_text} />
+            <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
           </p>
           {block.children?.length > 0 && (
             <div className={styles.nested}>
               {block.children.map((child) => (
-                <Fragment key={child.id}>{renderBlock(child)}</Fragment>
+                <Fragment key={child.id}>{renderBlock(child, options)}</Fragment>
               ))}
             </div>
           )}
@@ -29,25 +57,25 @@ export function renderBlock(block) {
     case 'heading_1':
       return (
         <h1 id={getHeadingId(id)}>
-          <Text title={value.rich_text} />
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h1>
       );
     case 'heading_2':
       return (
         <h2 id={getHeadingId(id)}>
-          <Text title={value.rich_text} />
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h2>
       );
     case 'heading_3':
       return (
         <h3 id={getHeadingId(id)}>
-          <Text title={value.rich_text} />
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h3>
       );
     case 'heading_4':
       return (
         <h4 id={getHeadingId(id)}>
-          <Text title={value.rich_text} />
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h4>
       );
     case 'callout':
@@ -57,9 +85,9 @@ export function renderBlock(block) {
             <span className={styles.calloutIcon}>{value.icon.emoji}</span>
           )}
           <div className={styles.calloutBody}>
-            <Text title={value.rich_text} />
+            <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
             {block.children?.map((child) => (
-              <Fragment key={child.id}>{renderBlock(child)}</Fragment>
+              <Fragment key={child.id}>{renderBlock(child, options)}</Fragment>
             ))}
           </div>
         </aside>
@@ -67,21 +95,22 @@ export function renderBlock(block) {
     case 'synced_block':
       // A synced block is just a container — render whatever it mirrors.
       return block.children?.map((child) => (
-        <Fragment key={child.id}>{renderBlock(child)}</Fragment>
+        <Fragment key={child.id}>{renderBlock(child, options)}</Fragment>
       )) ?? null;
     case 'bulleted_list': {
-      return <ul>{value.children.map((child) => renderBlock(child))}</ul>;
+      return <ul>{value.children.map((child) => renderBlock(child, options))}</ul>;
     }
     case 'numbered_list': {
-      return <ol>{value.children.map((child) => renderBlock(child))}</ol>;
+      return <ol>{value.children.map((child) => renderBlock(child, options))}</ol>;
     }
     case 'bulleted_list_item':
     case 'numbered_list_item':
       return (
         <li key={block.id}>
-          <Text title={value.rich_text} />
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
+          {block.children?.length > 0 && renderChildBlocks(block.children, options)}
           {/* eslint-disable-next-line no-use-before-define */}
-          {!!value.children && renderNestedList(block)}
+          {!!value.children && renderNestedList(block, options)}
         </li>
       );
     case 'to_do':
@@ -90,7 +119,7 @@ export function renderBlock(block) {
           <label htmlFor={id}>
             <input type="checkbox" id={id} defaultChecked={value.checked} />
             {' '}
-            <Text title={value.rich_text} />
+            <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
           </label>
         </div>
       );
@@ -98,10 +127,10 @@ export function renderBlock(block) {
       return (
         <details>
           <summary>
-            <Text title={value.rich_text} />
+            <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
           </summary>
           {block.children?.map((child) => (
-            <Fragment key={child.id}>{renderBlock(child)}</Fragment>
+            <Fragment key={child.id}>{renderBlock(child, options)}</Fragment>
           ))}
         </details>
       );
@@ -109,7 +138,7 @@ export function renderBlock(block) {
       return (
         <div className={styles.childPage}>
           <strong>{value?.title}</strong>
-          {block.children?.map((child) => renderBlock(child))}
+          {block.children?.map((child) => renderBlock(child, options))}
         </div>
       );
     case 'image': {
@@ -121,7 +150,7 @@ export function renderBlock(block) {
       const caption = value.caption ? value.caption[0]?.plain_text : '';
       return (
         <figure>
-          <img src={src} alt={caption} loading="lazy" />
+          <img src={src} alt={caption || title || ''} loading="lazy" />
           {caption && <figcaption>{caption}</figcaption>}
         </figure>
       );
@@ -131,7 +160,7 @@ export function renderBlock(block) {
     case 'quote':
       return (
         <blockquote key={id}>
-          <Text title={value.rich_text} />
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </blockquote>
       );
     case 'code':
@@ -165,7 +194,15 @@ export function renderBlock(block) {
       );
     }
     case 'bookmark': {
-      const href = value.url;
+      const href = resolveNotionHref(value.url, pageSlugMap);
+      const isInternal = typeof href === 'string' && href.startsWith('/');
+      if (isInternal) {
+        return (
+          <Link href={href} className={styles.bookmark}>
+            {href}
+          </Link>
+        );
+      }
       return (
         <a href={href} target="_blank" rel="noreferrer noopener" className={styles.bookmark}>
           {href}
@@ -183,7 +220,7 @@ export function renderBlock(block) {
                   {child.table_row?.cells?.map((cell, i) => (
                     // eslint-disable-next-line react/no-array-index-key
                     <RowElement key={`${cell.plain_text}-${i}`}>
-                      <Text title={cell} />
+                      <Text title={cell} pageSlugMap={pageSlugMap} />
                     </RowElement>
                   ))}
                 </tr>
@@ -196,12 +233,12 @@ export function renderBlock(block) {
     case 'column_list': {
       return (
         <div className={styles.row}>
-          {block.children.map((childBlock) => renderBlock(childBlock))}
+          {block.children.map((childBlock) => renderBlock(childBlock, options))}
         </div>
       );
     }
     case 'column': {
-      return <div>{block.children.map((child) => renderBlock(child))}</div>;
+      return <div>{block.children.map((child) => renderBlock(child, options))}</div>;
     }
     default:
       // Some Notion blocks (e.g. `alias`) carry no content through the public
@@ -216,7 +253,7 @@ export function renderBlock(block) {
   }
 }
 
-export function renderNestedList(blocks) {
+export function renderNestedList(blocks, options = {}) {
   const { type } = blocks;
   const value = blocks[type];
   if (!value) return null;
@@ -224,7 +261,7 @@ export function renderNestedList(blocks) {
   const isNumberedList = value.children[0].type === 'numbered_list_item';
 
   if (isNumberedList) {
-    return <ol>{value.children.map((block) => renderBlock(block))}</ol>;
+    return <ol>{value.children.map((block) => renderBlock(block, options))}</ol>;
   }
-  return <ul>{value.children.map((block) => renderBlock(block))}</ul>;
+  return <ul>{value.children.map((block) => renderBlock(block, options))}</ul>;
 }

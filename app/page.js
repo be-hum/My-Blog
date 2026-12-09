@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { getDatabase } from '../lib/notion';
 import styles from './index.module.css';
 import PostList from '../components/post-list';
@@ -40,9 +39,7 @@ export default async function Page() {
           <p>정리된 학습 내용을 기록하는 블로그입니다.</p>
         </header>
 
-        <Suspense fallback={null}>
-          <PostList posts={posts} />
-        </Suspense>
+        <PostList posts={posts} />
       </main>
     </div>
   );

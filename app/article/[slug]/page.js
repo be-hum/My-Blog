@@ -6,6 +6,7 @@ import Text from '../../../components/text';
 import ReadingProgress from '../../../components/reading-progress';
 import { renderBlock } from '../../../components/notion/renderer';
 import { extractHeadings } from '../../../lib/headings';
+import { buildPageSlugMap } from '../../../lib/notion-links';
 import styles from '../../../styles/post.module.css';
 import {
   OG_IMAGE, SITE_NAME, buildOpenGraph,
@@ -80,9 +81,12 @@ export default async function Page({ params }) {
   ]);
   if (!blocks) notFound();
 
+  const postTitle = page.properties?.title?.title?.[0]?.plain_text ?? '';
   const postDate = page.properties?.date?.date?.start ?? page.created_time;
   const tags = page.properties?.tags?.multi_select?.map((t) => t.name) ?? [];
   const headings = extractHeadings(blocks);
+  const pageSlugMap = buildPageSlugMap(database);
+  const renderOptions = { pageSlugMap, title: postTitle };
 
   const currentIndex = database.findIndex((p) => p.id === page.id);
   const newerPost = currentIndex > 0 ? toPostLink(database[currentIndex - 1]) : null;
@@ -121,7 +125,7 @@ export default async function Page({ params }) {
           )}
           <section className={styles.body}>
             {blocks.map((block) => (
-              <Fragment key={block.id}>{renderBlock(block)}</Fragment>
+              <Fragment key={block.id}>{renderBlock(block, renderOptions)}</Fragment>
             ))}
           </section>
           {(olderPost || newerPost) && (

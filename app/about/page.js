@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
-import { getPageBySlugAnyType, getBlocks } from '../../lib/notion';
+import { getPageBySlugAnyType, getBlocks, getDatabase } from '../../lib/notion';
 import { renderBlock } from '../../components/notion/renderer';
 import Text from '../../components/text';
+import { buildPageSlugMap } from '../../lib/notion-links';
 import styles from '../../styles/post.module.css';
 import { SITE_NAME, buildOpenGraph } from '../../lib/site';
 
@@ -17,7 +18,12 @@ export const metadata = {
 export default async function About() {
   const page = await getPageBySlugAnyType('about');
   if (!page) return <div>준비 중입니다.</div>;
-  const blocks = await getBlocks(page.id);
+  const [blocks, database] = await Promise.all([
+    getBlocks(page.id),
+    getDatabase(),
+  ]);
+  const title = page.properties.title?.title?.[0]?.plain_text ?? 'About';
+  const renderOptions = { pageSlugMap: buildPageSlugMap(database), title };
 
   return (
     <div className={styles.articleLayout}>
@@ -30,7 +36,7 @@ export default async function About() {
         </h1>
         <section className={styles.body}>
           {blocks.map((block) => (
-            <Fragment key={block.id}>{renderBlock(block)}</Fragment>
+            <Fragment key={block.id}>{renderBlock(block, renderOptions)}</Fragment>
           ))}
         </section>
       </article>
