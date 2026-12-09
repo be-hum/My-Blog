@@ -90,14 +90,22 @@ export default function PostList({ posts }) {
       <ol className={styles.posts}>
         {visible.map((post) => (
           <li key={post.id} className={styles.post}>
-            <h3 className={styles.postTitle}>
-              <Link href={`/article/${post.slug}`} prefetch={false}>{post.title}</Link>
-            </h3>
-            {post.summary && <p className={styles.postDescription}>{post.summary}</p>}
-            <p className={styles.postMeta}>
-              {new Date(post.date).toLocaleDateString('ko-KR')}
-              {post.tags.length > 0 && ` · ${post.tags.join(', ')}`}
-            </p>
+            <Link href={`/article/${post.slug}`} prefetch={false} className={styles.postLink}>
+              <h3 className={styles.postTitle}>{post.title}</h3>
+              {post.summary && <p className={styles.postDescription}>{post.summary}</p>}
+              <div className={styles.postMeta}>
+                <time dateTime={post.date}>
+                  {new Date(post.date).toLocaleDateString('ko-KR')}
+                </time>
+                {post.tags.length > 0 && (
+                  <div className={styles.postTags}>
+                    {post.tags.map((tag) => (
+                      <span key={tag} className={styles.postTag}>{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Link>
           </li>
         ))}
       </ol>

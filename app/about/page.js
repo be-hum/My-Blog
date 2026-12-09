@@ -20,18 +20,20 @@ export default async function About() {
   const blocks = await getBlocks(page.id);
 
   return (
-    <article className={styles.container}>
-      <Link href="/" className={styles.back}>
-        ← 홈으로
-      </Link>
-      <h1 className={styles.name}>
-        <Text title={page.properties.title?.title} />
-      </h1>
-      <section>
-        {blocks.map((block) => (
-          <Fragment key={block.id}>{renderBlock(block)}</Fragment>
-        ))}
-      </section>
-    </article>
+    <div className={styles.articleLayout}>
+      <article className={styles.container}>
+        <Link href="/" className={styles.back}>
+          ← 홈으로
+        </Link>
+        <h1 className={styles.name}>
+          <Text title={page.properties.title?.title} />
+        </h1>
+        <section className={styles.body}>
+          {blocks.map((block) => (
+            <Fragment key={block.id}>{renderBlock(block)}</Fragment>
+          ))}
+        </section>
+      </article>
+    </div>
   );
 }

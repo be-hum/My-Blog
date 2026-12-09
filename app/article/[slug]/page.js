@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBlocks, getDatabase, getPageFromSlug } from '../../../lib/notion';
 import Text from '../../../components/text';
-import ThemeToggle from '../../../components/theme-toggle';
+import ReadingProgress from '../../../components/reading-progress';
 import { renderBlock } from '../../../components/notion/renderer';
 import { extractHeadings } from '../../../lib/headings';
 import styles from '../../../styles/post.module.css';
@@ -91,64 +91,88 @@ export default async function Page({ params }) {
     : null;
 
   return (
-    <article id="top" className={styles.container}>
-      <nav className={styles.topNav}>
-        <Link href="/" className={styles.back}>
-          ← 목록으로
-        </Link>
-        <ThemeToggle />
-      </nav>
-      <h1 className={styles.name}>
-        <Text title={page.properties?.title?.title} />
-      </h1>
-      <p className={styles.meta}>
-        {new Date(postDate).toLocaleDateString('ko-KR')}
-        {tags.length > 0 && ` · ${tags.join(', ')}`}
-      </p>
-      {headings.length >= 2 && (
-        <nav className={styles.toc} aria-label="목차">
-          <p className={styles.tocTitle}>목차</p>
-          <ul className={styles.tocList}>
-            {headings.map((h) => (
-              <li key={h.id} className={styles[`tocLevel${h.level}`]}>
-                <a href={`#${h.id}`}>{h.text}</a>
-              </li>
+    <>
+      <ReadingProgress />
+      <div id="top" className={styles.articleLayout}>
+        <article className={styles.container}>
+          <Link href="/" className={styles.back}>
+            ← 목록으로
+          </Link>
+          <h1 className={styles.name}>
+            <Text title={page.properties?.title?.title} />
+          </h1>
+          <div className={styles.meta}>
+            <time dateTime={postDate}>
+              {new Date(postDate).toLocaleDateString('ko-KR')}
+            </time>
+            {tags.length > 0 && (
+              <div className={styles.metaTags}>
+                {tags.map((tag) => (
+                  <span key={tag} className={styles.metaTag}>{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+          {headings.length >= 2 && (
+            <nav className={[styles.toc, styles.tocInline].join(' ')} aria-label="목차">
+              <p className={styles.tocTitle}>목차</p>
+              <ul className={styles.tocList}>
+                {headings.map((h) => (
+                  <li key={h.id} className={styles[`tocLevel${h.level}`]}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <section className={styles.body}>
+            {blocks.map((block) => (
+              <Fragment key={block.id}>{renderBlock(block)}</Fragment>
             ))}
-          </ul>
-        </nav>
-      )}
-      <section>
-        {blocks.map((block) => (
-          <Fragment key={block.id}>{renderBlock(block)}</Fragment>
-        ))}
-      </section>
-      {(olderPost || newerPost) && (
-        <nav className={styles.postNav} aria-label="글 이동">
-          {olderPost ? (
-            <Link href={`/article/${olderPost.slug}`} className={styles.postNavItem}>
-              <span className={styles.postNavLabel}>← 이전 글</span>
-              <span className={styles.postNavTitle}>{olderPost.title}</span>
+          </section>
+          {(olderPost || newerPost) && (
+            <nav className={styles.postNav} aria-label="글 이동">
+              {olderPost ? (
+                <Link href={`/article/${olderPost.slug}`} className={styles.postNavItem}>
+                  <span className={styles.postNavLabel}>← 이전 글</span>
+                  <span className={styles.postNavTitle}>{olderPost.title}</span>
+                </Link>
+              ) : <span />}
+              {newerPost ? (
+                <Link
+                  href={`/article/${newerPost.slug}`}
+                  className={[styles.postNavItem, styles.postNavNext].join(' ')}
+                >
+                  <span className={styles.postNavLabel}>다음 글 →</span>
+                  <span className={styles.postNavTitle}>{newerPost.title}</span>
+                </Link>
+              ) : <span />}
+            </nav>
+          )}
+          <div className={styles.bottomBar}>
+            <Link href="/" className={styles.back}>
+              ← 목록으로
             </Link>
-          ) : <span />}
-          {newerPost ? (
-            <Link
-              href={`/article/${newerPost.slug}`}
-              className={[styles.postNavItem, styles.postNavNext].join(' ')}
-            >
-              <span className={styles.postNavLabel}>다음 글 →</span>
-              <span className={styles.postNavTitle}>{newerPost.title}</span>
-            </Link>
-          ) : <span />}
-        </nav>
-      )}
-      <div className={styles.bottomBar}>
-        <Link href="/" className={styles.back}>
-          ← 목록으로
-        </Link>
-        <a href="#top" className={styles.back}>
-          ↑ 맨 위로
-        </a>
+            <a href="#top" className={styles.back}>
+              ↑ 맨 위로
+            </a>
+          </div>
+        </article>
+        {headings.length >= 2 && (
+          <aside className={styles.tocSidebar} aria-label="목차">
+            <nav className={styles.toc}>
+              <p className={styles.tocTitle}>목차</p>
+              <ul className={styles.tocList}>
+                {headings.map((h) => (
+                  <li key={h.id} className={styles[`tocLevel${h.level}`]}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
       </div>
-    </article>
+    </>
   );
 }

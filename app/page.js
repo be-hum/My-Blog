@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { getDatabase } from '../lib/notion';
 import styles from './index.module.css';
-import ThemeToggle from '../components/theme-toggle';
 import PostList from '../components/post-list';
 import { SITE_NAME, buildOpenGraph } from '../lib/site';
 
@@ -38,10 +36,6 @@ export default async function Page() {
     <div>
       <main className={styles.container}>
         <header className={styles.header}>
-          <nav className={styles.nav}>
-            <Link href="/about" className={styles.navLink}>About</Link>
-            <ThemeToggle />
-          </nav>
           <h1>학습일지</h1>
           <p>정리된 학습 내용을 기록하는 블로그입니다.</p>
         </header>

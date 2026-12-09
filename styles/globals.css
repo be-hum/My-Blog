@@ -3,9 +3,9 @@ body {
   padding: 0;
   margin: 0;
   scroll-behavior: smooth;
-  /* Serif for reading text, matching the headings. Form controls don't
-     inherit font-family, so search/sort/tag stay sans by default. */
-  font-family: var(--font-serif), 'Noto Serif KR', Georgia, serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   word-break: keep-all;
 }
 
@@ -13,10 +13,13 @@ body {
   box-sizing: border-box;
 }
 
-h1 {
-  font-family: var(--font-serif), 'Noto Serif KR', serif;
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -29,30 +32,69 @@ a:hover {
   text-underline-offset: 3px;
 }
 
+::selection {
+  background: rgba(181, 80, 46, 0.18);
+}
+
 :root {
   --bg: #fdfcfa;
-  --fg: #1a1a18;
-  --muted: #767671;
-  --border: #e8e6e0;
+  --bg-translucent: rgba(253, 252, 250, 0.82);
+  --fg: #18181b;
+  --muted: #6b6b66;
+  --border: #e6e4de;
   --accent: #b5502e;
-  --surface: #f5f3ee;
+  --surface: #f4f2ec;
+  --surface-hover: #ece9e0;
+  --sh-class: #8250df;
+  --sh-identifier: #24292f;
+  --sh-sign: #57606a;
+  --sh-property: #0550ae;
+  --sh-entity: #953800;
+  --sh-jsxliterals: #116329;
+  --sh-string: #0a3069;
+  --sh-keyword: #cf222e;
+  --sh-comment: #6e7781;
 }
+
 [data-theme='dark'] {
-  --bg: #16161a;
-  --fg: #ececea;
-  --muted: #97968f;
-  --border: #2c2c30;
+  --bg: #141417;
+  --bg-translucent: rgba(20, 20, 23, 0.82);
+  --fg: #ededef;
+  --muted: #989790;
+  --border: #2a2a30;
   --accent: #e5895f;
-  --surface: #1e1e22;
+  --surface: #1d1d22;
+  --surface-hover: #25252c;
+  --sh-class: #d2a8ff;
+  --sh-identifier: #e6edf3;
+  --sh-sign: #8b949e;
+  --sh-property: #79c0ff;
+  --sh-entity: #ffa657;
+  --sh-jsxliterals: #7ee787;
+  --sh-string: #a5d6ff;
+  --sh-keyword: #ff7b72;
+  --sh-comment: #8b949e;
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #16161a;
-    --fg: #ececea;
-    --muted: #97968f;
-    --border: #2c2c30;
+    --bg: #141417;
+    --bg-translucent: rgba(20, 20, 23, 0.82);
+    --fg: #ededef;
+    --muted: #989790;
+    --border: #2a2a30;
     --accent: #e5895f;
-    --surface: #1e1e22;
+    --surface: #1d1d22;
+    --surface-hover: #25252c;
+    --sh-class: #d2a8ff;
+    --sh-identifier: #e6edf3;
+    --sh-sign: #8b949e;
+    --sh-property: #79c0ff;
+    --sh-entity: #ffa657;
+    --sh-jsxliterals: #7ee787;
+    --sh-string: #a5d6ff;
+    --sh-keyword: #ff7b72;
+    --sh-comment: #8b949e;
   }
 }
 

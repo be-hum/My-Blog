@@ -4,6 +4,8 @@ import { Noto_Sans_KR as NotoSansKR, Noto_Serif_KR as NotoSerifKR } from 'next/f
 import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
 import Providers from '../components/providers';
+import SiteHeader from '../components/site-header';
+import SiteFooter from '../components/site-footer';
 import {
   OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, buildOpenGraph,
 } from '../lib/site';
@@ -48,10 +50,12 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ko" suppressHydrationWarning>
-      {/* Only the CSS variables — a font's own className would override the
-          serif body font declared in globals.css. */}
       <body className={`${notoSansKr.variable} ${notoSerifKr.variable}`}>
-        <Providers>{children}</Providers>
+        <Providers>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </Providers>
         <Analytics />
         {GA_ID && (
           <>

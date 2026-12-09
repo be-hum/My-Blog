@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { highlight } from 'sugar-high';
 import styles from '../styles/post.module.css';
 
 export default function CodeBlock({ code, language }) {
   const [copied, setCopied] = useState(false);
+  const highlightedHtml = useMemo(() => highlight(code), [code]);
 
   async function handleCopy() {
     try {
@@ -32,7 +34,8 @@ export default function CodeBlock({ code, language }) {
         </button>
       </div>
       <pre className={styles.pre}>
-        <code className={styles.code_block}>{code}</code>
+        {/* eslint-disable-next-line react/no-danger */}
+        <code className={styles.code_block} dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
       </pre>
     </div>
   );
