@@ -2,7 +2,7 @@
 
 Notion을 CMS로 사용하는 개인 학습 노트 블로그. Notion에 글을 쓰면 별도 배포 없이 사이트에 반영된다.
 
-**Live:** https://computudy-note.vercel.app
+**Live:** https://computudy-note.is-a.dev
 
 ## 스택
 
@@ -17,7 +17,7 @@ Notion을 CMS로 사용하는 개인 학습 노트 블로그. Notion에 글을 �
 - 라이트/다크 테마 전환 (시스템 설정 연동)
 - 12시간 주기 ISR — Notion 변경분이 재배포 없이 반영
 - Notion 이미지·첨부파일 프록시 (아래 참조)
-- 사이트맵, robots.txt, Open Graph 메타데이터
+- 사이트맵(글·태그 페이지), robots.txt, Open Graph 메타데이터, JSON-LD(BlogPosting) 구조화 데이터
 - Google Analytics + Vercel Analytics
 
 ## Notion 데이터베이스 스키마
