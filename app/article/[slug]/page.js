@@ -10,7 +10,7 @@ import { buildPageSlugMap } from '../../../lib/notion-links';
 import { comparePostsDesc, normalizePost } from '../../../lib/posts';
 import styles from '../../../styles/post.module.css';
 import {
-  OG_IMAGE, SITE_NAME, buildOpenGraph,
+  OG_IMAGE, SITE_NAME, SITE_URL, buildOpenGraph,
 } from '../../../lib/site';
 
 export const revalidate = 43200; // 12 hours
@@ -39,17 +39,19 @@ export async function generateMetadata({ params }) {
     .map((t) => t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim())
     .filter(Boolean);
   const date = page.properties?.date?.date?.start ?? page.created_time;
+  // Same encoding as the sitemap, so canonical and sitemap URLs match exactly.
+  const path = `/article/${encodeURIComponent(slug)}`;
 
   return {
     title,
     description,
     keywords,
-    alternates: { canonical: `/article/${slug}` },
+    alternates: { canonical: path },
     openGraph: buildOpenGraph({
       title,
       description,
       type: 'article',
-      url: `/article/${slug}`,
+      url: path,
       publishedTime: date,
       modifiedTime: page.last_edited_time,
       tags,
@@ -105,8 +107,31 @@ export default async function Page({ params }) {
     nextPost = dateIndex > 0 ? allPosts[dateIndex - 1] : null;
   }
 
+  const url = `${SITE_URL}/article/${encodeURIComponent(currentPost.slug || slug)}`;
+  const summary = page.properties?.summary?.rich_text?.[0]?.plain_text;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: currentPost.title,
+    ...(summary ? { description: summary } : {}),
+    datePublished: currentPost.date,
+    dateModified: page.last_edited_time,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    image: `${SITE_URL}${OG_IMAGE.url}`,
+    inLanguage: 'ko-KR',
+    ...(currentPost.tags.length > 0 ? { keywords: currentPost.tags.join(', ') } : {}),
+    author: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <ReadingProgress />
       <div id="top" className={styles.articleLayout}>
         <div className={styles.articleMain}>
