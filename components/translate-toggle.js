@@ -46,12 +46,14 @@ function createBatches(strings) {
 export default function TranslateToggle() {
   const pathname = usePathname();
   const [mode, setMode] = useState('original'); // 'original' | 'en' | 'ko'
-  const [loading, setLoading] = useState(false);
+  const [loadingTarget, setLoadingTarget] = useState(null); // 'en' | 'ko' | null
+  const loading = loadingTarget !== null;
   const originalsRef = useRef(new WeakMap());
   const cacheRef = useRef(new Map());
 
   useEffect(() => {
     setMode('original');
+    setLoadingTarget(null);
     originalsRef.current = new WeakMap();
   }, [pathname]);
 
@@ -90,7 +92,7 @@ export default function TranslateToggle() {
     });
 
     if (missing.length > 0) {
-      setLoading(true);
+      setLoadingTarget(target);
       try {
         const batches = createBatches(missing);
         const results = await Promise.all(
@@ -115,10 +117,10 @@ export default function TranslateToggle() {
         });
         if (idx === 0) return;
       } catch {
-        setLoading(false);
+        setLoadingTarget(null);
         return;
       }
-      setLoading(false);
+      setLoadingTarget(null);
     }
 
     nodes.forEach((node) => {
@@ -137,20 +139,26 @@ export default function TranslateToggle() {
       <button
         type="button"
         disabled={loading}
+        aria-pressed={mode === 'en'}
+        aria-busy={loadingTarget === 'en'}
+        aria-label="영어로 번역"
         onClick={() => applyTranslation(mode === 'en' ? 'original' : 'en')}
         className={[styles.translateBtn, mode === 'en' ? styles.translateBtnActive : ''].join(' ')}
-        title="한글 → 영어 번역"
+        title="영어로 번역 (다시 누르면 원문)"
       >
-        {loading && mode !== 'en' ? '…' : 'EN'}
+        {loadingTarget === 'en' ? '…' : 'EN'}
       </button>
       <button
         type="button"
         disabled={loading}
+        aria-pressed={mode === 'ko'}
+        aria-busy={loadingTarget === 'ko'}
+        aria-label="한국어로 번역"
         onClick={() => applyTranslation(mode === 'ko' ? 'original' : 'ko')}
         className={[styles.translateBtn, mode === 'ko' ? styles.translateBtnActive : ''].join(' ')}
-        title="영어 → 한글 번역"
+        title="한국어로 번역 (다시 누르면 원문)"
       >
-        KO
+        {loadingTarget === 'ko' ? '…' : 'KO'}
       </button>
     </div>
   );

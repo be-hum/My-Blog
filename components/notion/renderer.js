@@ -115,9 +115,15 @@ export function renderBlock(block, options = {}) {
       );
     case 'to_do':
       return (
-        <div>
+        <div className={styles.todoItem}>
           <label htmlFor={id}>
-            <input type="checkbox" id={id} defaultChecked={value.checked} />
+            <input
+              type="checkbox"
+              id={id}
+              defaultChecked={value.checked}
+              disabled
+              className={styles.todoCheckbox}
+            />
             {' '}
             <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
           </label>
@@ -211,23 +217,25 @@ export function renderBlock(block, options = {}) {
     }
     case 'table': {
       return (
-        <table className={styles.table}>
-          <tbody>
-            {block.children?.map((child, index) => {
-              const RowElement = value.has_column_header && index === 0 ? 'th' : 'td';
-              return (
-                <tr key={child.id}>
-                  {child.table_row?.cells?.map((cell, i) => (
-                    // eslint-disable-next-line react/no-array-index-key
-                    <RowElement key={`${cell.plain_text}-${i}`}>
-                      <Text title={cell} pageSlugMap={pageSlugMap} />
-                    </RowElement>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <tbody>
+              {block.children?.map((child, index) => {
+                const RowElement = value.has_column_header && index === 0 ? 'th' : 'td';
+                return (
+                  <tr key={child.id}>
+                    {child.table_row?.cells?.map((cell, i) => (
+                      // eslint-disable-next-line react/no-array-index-key
+                      <RowElement key={`${cell.plain_text}-${i}`}>
+                        <Text title={cell} pageSlugMap={pageSlugMap} />
+                      </RowElement>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       );
     }
     case 'column_list': {

@@ -87,9 +87,11 @@
 
 .container blockquote {
   margin: 24px 0;
-  padding: 2px 0 2px 16px;
+  padding: 12px 18px;
+  background: var(--surface);
   border-left: 3px solid var(--fg);
-  color: var(--muted);
+  border-radius: 0 8px 8px 0;
+  color: var(--fg);
 }
 
 .container hr {
@@ -111,7 +113,10 @@
   font-weight: 600;
 }
 
-.body {
+.body p,
+.body li,
+.body blockquote,
+.calloutBody {
   white-space: pre-line;
 }
 
@@ -223,12 +228,19 @@
 }
 
 .tocList a {
+  display: block;
   color: var(--muted);
   transition: color 0.15s;
 }
 
-.tocList a:hover {
-  color: var(--accent);
+.tocList a:hover,
+.tocLinkActive {
+  color: var(--accent) !important;
+  text-decoration: none;
+}
+
+.tocLinkActive {
+  font-weight: 600;
 }
 
 .tocLevel2 {
@@ -256,7 +268,7 @@
 }
 
 .code {
-  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88em;
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -307,6 +319,11 @@
   border-color: var(--accent);
 }
 
+.copyButtonCopied {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .pre {
   background-color: transparent;
   padding: 16px 20px;
@@ -314,12 +331,15 @@
   line-height: 1.65;
   overflow: auto;
   white-space: pre;
+  word-break: normal;
+  tab-size: 2;
 }
 
 .code_block {
-  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88em;
   white-space: pre;
+  word-break: normal;
   display: block;
 }
 
@@ -333,9 +353,18 @@
 }
 
 .file:hover {
-  background: rgba(55, 53, 47, 0.08);
+  background: var(--surface);
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: 4px;
+}
+
+.todoItem {
+  margin: 6px 0;
+}
+
+.todoCheckbox {
+  accent-color: var(--accent);
+  vertical-align: middle;
 }
 
 .strikethrough {
@@ -391,9 +420,15 @@
   margin-bottom: 0;
 }
 
-.table {
+.tableWrapper {
   width: 100%;
   margin: 24px 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
   border: 1px solid var(--border);
   border-collapse: collapse;
   font-size: 14.5px;
@@ -521,57 +556,18 @@
   margin-bottom: 0;
 }
 
+@media (max-width: 640px) {
+  .row {
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 560px) {
-  .seriesBox {
-  margin: 40px 0 0;
-  padding: 18px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.seriesBoxTitle {
-  margin: 0 0 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--fg);
-}
-
-.seriesList {
-  margin: 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.seriesItem a {
-  color: var(--muted);
-}
-
-.seriesItem a:hover {
-  color: var(--accent);
-}
-
-.seriesCurrent {
-  color: var(--fg);
-}
-
-.postNav {
+  .postNav {
     grid-template-columns: 1fr;
   }
 
   .postNavNext {
     text-align: left;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .file:hover {
-    background: rgba(255, 255, 255, 0.1);
-    cursor: pointer;
-    border-radius: 2px;
   }
 }

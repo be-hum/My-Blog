@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { comparePostsAsc, comparePostsDesc } from '../lib/posts';
+import { comparePostsAsc, comparePostsDesc, formatPostDate } from '../lib/posts';
 import styles from '../app/index.module.css';
 
 export default function PostList({ posts, initialTag = null, tagCounts = null }) {
@@ -67,14 +67,18 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
       <aside className={styles.sidebar}>
         <div className={styles.controls}>
           <input
+            type="search"
             value={query}
             onChange={(e) => updateParams({ q: e.target.value })}
             placeholder="제목·요약 검색"
+            aria-label="글 제목 및 요약 검색"
             className={styles.search}
           />
           <button
             type="button"
             className={styles.sortButton}
+            aria-pressed={order === 'asc'}
+            aria-label={order === 'desc' ? '정렬: 최신순 (오래된순으로 전환)' : '정렬: 오래된순 (최신순으로 전환)'}
             onClick={() => updateParams({ sort: order === 'desc' ? 'asc' : 'desc' })}
           >
             {order === 'desc' ? '최신순 ↓' : '오래된순 ↑'}
@@ -85,6 +89,7 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
         <div className={styles.tags}>
           <Link
             href="/"
+            aria-current={initialTag ? undefined : 'page'}
             className={[styles.tag, initialTag ? '' : styles.tagActive].join(' ')}
           >
             <span>전체</span>
@@ -94,6 +99,7 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
             <Link
               key={tag}
               href={`/tag/${encodeURIComponent(tag)}`}
+              aria-current={tag === initialTag ? 'page' : undefined}
               className={[styles.tag, tag === initialTag ? styles.tagActive : ''].join(' ')}
             >
               <span>{tag}</span>
@@ -105,7 +111,7 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
 
       <section className={styles.feed}>
         <div className={styles.feedHeader}>
-          <p className={styles.count}>
+          <p className={styles.count} aria-live="polite">
             {initialTag ? `${initialTag} · ` : ''}
             {`${visible.length}개의 글`}
           </p>
@@ -134,12 +140,15 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
               <li key={post.id} className={styles.post}>
                 <Link href={`/article/${post.slug}`} prefetch={false} className={styles.postLink}>
                   <div>
-                    <h3 className={styles.postTitle}>{post.title}</h3>
+                    {post.series && (
+                      <p className={styles.postSeries}>{post.series}</p>
+                    )}
+                    <h2 className={styles.postTitle}>{post.title}</h2>
                     {post.summary && <p className={styles.postDescription}>{post.summary}</p>}
                   </div>
                   <div className={styles.postMeta}>
                     <time dateTime={post.date}>
-                      {new Date(post.date).toLocaleDateString('ko-KR')}
+                      {formatPostDate(post.date)}
                     </time>
                     {post.tags.length > 0 && (
                       <span className={styles.postTags}>{post.tags.join(' · ')}</span>

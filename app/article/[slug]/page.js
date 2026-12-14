@@ -4,13 +4,16 @@ import { notFound } from 'next/navigation';
 import { getBlocks, getDatabase, getPageFromSlug } from '../../../lib/notion';
 import Text from '../../../components/text';
 import ReadingProgress from '../../../components/reading-progress';
+import TableOfContents from '../../../components/table-of-contents';
 import { renderBlock } from '../../../components/notion/renderer';
 import { extractHeadings } from '../../../lib/headings';
 import { buildPageSlugMap } from '../../../lib/notion-links';
-import { comparePostsDesc, normalizePost } from '../../../lib/posts';
+import {
+  comparePostsDesc, estimateReadingMinutes, formatPostDate, normalizePost,
+} from '../../../lib/posts';
 import styles from '../../../styles/post.module.css';
 import {
-  OG_IMAGE, SITE_NAME, buildOpenGraph,
+  OG_IMAGE, SITE_NAME, SITE_URL, buildOpenGraph,
 } from '../../../lib/site';
 
 export const revalidate = 43200; // 12 hours
@@ -76,8 +79,26 @@ export default async function Page({ params }) {
   const currentPost = normalizePost(page);
   const allPosts = database.map(normalizePost).filter((p) => p.slug).sort(comparePostsDesc);
   const headings = extractHeadings(blocks);
+  const readingMinutes = estimateReadingMinutes(blocks);
   const pageSlugMap = buildPageSlugMap(database);
   const renderOptions = { pageSlugMap, title: currentPost.title };
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: currentPost.title,
+    description: currentPost.summary || `${currentPost.title} - ${SITE_NAME}`,
+    datePublished: currentPost.date,
+    dateModified: page.last_edited_time ?? currentPost.date,
+    url: `${SITE_URL}/article/${encodeURIComponent(slug)}`,
+    image: `${SITE_URL}${OG_IMAGE.url}`,
+    keywords: currentPost.tags,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+  }).replace(/</g, '\\u003c');
 
   let seriesPosts = [];
   let seriesIndex = -1;
@@ -107,8 +128,13 @@ export default async function Page({ params }) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
       <ReadingProgress />
-      <div id="top" className={styles.articleLayout}>
+      <main id="top" className={styles.articleLayout}>
         <div className={styles.articleMain}>
           <header className={styles.articleHeader}>
             <Link href="/" className={styles.back}>
@@ -124,8 +150,9 @@ export default async function Page({ params }) {
             )}
             <div className={styles.meta}>
               <time dateTime={currentPost.date}>
-                {new Date(currentPost.date).toLocaleDateString('ko-KR')}
+                {formatPostDate(currentPost.date)}
               </time>
+              <span>{`· 약 ${readingMinutes}분`}</span>
               {currentPost.tags.length > 0 && (
                 <div className={styles.metaTags}>
                   {currentPost.tags.map((tag) => (
@@ -142,20 +169,7 @@ export default async function Page({ params }) {
             </div>
           </header>
 
-          {headings.length >= 2 && (
-            <aside className={styles.tocWrapper} aria-label="목차">
-              <nav className={styles.toc}>
-                <p className={styles.tocTitle}>목차</p>
-                <ul className={styles.tocList}>
-                  {headings.map((h) => (
-                    <li key={h.id} className={styles[`tocLevel${h.level}`]}>
-                      <a href={`#${h.id}`}>{h.text}</a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </aside>
-          )}
+          {headings.length >= 2 && <TableOfContents headings={headings} />}
 
           <article className={styles.container}>
             <section className={styles.body}>
@@ -212,7 +226,7 @@ export default async function Page({ params }) {
             </div>
           </article>
         </div>
-      </div>
+      </main>
     </>
   );
 }

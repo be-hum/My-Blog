@@ -26,11 +26,11 @@ export default function CodeBlock({ code, language }) {
         </span>
         <button
           type="button"
-          className={styles.copyButton}
+          className={[styles.copyButton, copied ? styles.copyButtonCopied : ''].join(' ')}
           onClick={handleCopy}
           aria-label="코드 복사"
         >
-          {copied ? '복사됨' : '복사'}
+          {copied ? '복사됨 ✓' : '복사'}
         </button>
       </div>
       <pre className={styles.pre}>

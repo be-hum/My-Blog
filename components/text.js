@@ -2,6 +2,33 @@ import Link from 'next/link';
 import { resolveNotionHref } from '../lib/notion-links';
 import styles from '../styles/post.module.css';
 
+const NOTION_COLORS = new Set([
+  'gray',
+  'brown',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'pink',
+  'red',
+]);
+
+function getColorStyle(color) {
+  if (!color || color === 'default') return undefined;
+  if (color.endsWith('_background')) {
+    const base = color.slice(0, -'_background'.length);
+    if (!NOTION_COLORS.has(base)) return undefined;
+    return {
+      backgroundColor: `var(--notion-${base}-bg)`,
+      padding: '0.08em 0.3em',
+      borderRadius: '4px',
+    };
+  }
+  if (!NOTION_COLORS.has(color)) return undefined;
+  return { color: `var(--notion-${color})` };
+}
+
 export default function Text({ title, pageSlugMap }) {
   if (!title) {
     return null;
@@ -40,7 +67,7 @@ export default function Text({ title, pageSlugMap }) {
           strikethrough ? styles.strikethrough : '',
           underline ? styles.underline : '',
         ].join(' ')}
-        style={color && color !== 'default' ? { color } : {}}
+        style={getColorStyle(color)}
         // eslint-disable-next-line react/no-array-index-key
         key={index}
       >

@@ -26,7 +26,7 @@ export default async function About() {
   const renderOptions = { pageSlugMap: buildPageSlugMap(database), title };
 
   return (
-    <div className={styles.articleLayout}>
+    <main className={styles.articleLayout}>
       <article className={styles.container}>
         <Link href="/" className={styles.back}>
           ← 홈으로
@@ -40,6 +40,6 @@ export default async function About() {
           ))}
         </section>
       </article>
-    </div>
+    </main>
   );
 }
