@@ -1,6 +1,6 @@
 import '../styles/globals.css';
 // eslint-disable-next-line camelcase
-import { JetBrains_Mono as JetBrainsMono, Noto_Sans_KR as NotoSansKR } from 'next/font/google';
+import { IBM_Plex_Mono as IBMPlexMono, IBM_Plex_Sans_KR as IBMPlexSansKR } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
 import Providers from '../components/providers';
@@ -12,13 +12,13 @@ import {
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-const notoSansKr = NotoSansKR({
+const ibmPlexSansKr = IBMPlexSansKR({
   subsets: ['latin'],
-  weight: ['400', '500', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
 });
 
-const jetbrainsMono = JetBrainsMono({
+const ibmPlexMono = IBMPlexMono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-mono',
@@ -50,7 +50,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ko" suppressHydrationWarning>
-      <body className={`${notoSansKr.variable} ${jetbrainsMono.variable}`}>
+      <body className={`${ibmPlexSansKr.variable} ${ibmPlexMono.variable}`}>
         <a href="#page-content" className="skipLink">
           본문으로 건너뛰기
         </a>
