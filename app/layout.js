@@ -42,7 +42,7 @@ export const metadata = {
   verification: {
     other: {
       'google-site-verification': 'd6NqV68WVvXhJlU0h2Gh7LCUwicdl0An9s--sfGmJik',
-      'naver-site-verification': '9d57ce4eda1cbe652fd7cb9617e6035dd82b0d61',
+      'naver-site-verification': '57aa488e50d4d06af8edd6dee44dd998e2c256d4',
     },
   },
 };
