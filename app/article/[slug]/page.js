@@ -137,22 +137,28 @@ export default async function Page({ params }) {
       <main id="top" className={styles.articleLayout}>
         <div className={styles.articleMain}>
           <header className={styles.articleHeader}>
-            <Link href="/" className={styles.back}>
-              ← 목록으로
-            </Link>
+            <div className={styles.breadcrumb}>
+              <Link href="/" className={styles.back}>
+                ← ~/posts
+              </Link>
+              <span className={styles.pathSlug} aria-hidden="true">
+                {`/article/${currentPost.slug}`}
+              </span>
+            </div>
             <h1 className={styles.name}>
               <Text title={page.properties?.title?.title} />
             </h1>
             {currentPost.series && seriesIndex >= 0 && (
               <p className={styles.seriesBadge}>
-                {`시리즈: ${currentPost.series} (${seriesIndex + 1}/${seriesPosts.length})`}
+                {`SERIES · ${currentPost.series} (${seriesIndex + 1}/${seriesPosts.length})`}
               </p>
             )}
             <div className={styles.meta}>
               <time dateTime={currentPost.date}>
                 {formatPostDate(currentPost.date)}
               </time>
-              <span>{`· 약 ${readingMinutes}분`}</span>
+              <span aria-hidden="true">·</span>
+              <span>{`~${readingMinutes} min read`}</span>
               {currentPost.tags.length > 0 && (
                 <div className={styles.metaTags}>
                   {currentPost.tags.map((tag) => (
@@ -161,7 +167,7 @@ export default async function Page({ params }) {
                       href={`/tag/${encodeURIComponent(tag)}`}
                       className={styles.metaTagLink}
                     >
-                      {`#${tag}`}
+                      {tag}
                     </Link>
                   ))}
                 </div>

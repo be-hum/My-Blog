@@ -81,39 +81,58 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
   const hasFilter = Boolean(initialTag || query.trim());
   const showFeatured = !hasFilter && order === 'desc' && visible.length > 1;
   const featuredPost = showFeatured ? visible[0] : null;
-  const gridPosts = showFeatured ? visible.slice(1) : visible;
+  const listPosts = showFeatured ? visible.slice(1) : visible;
 
   return (
-    <div className={styles.layout}>
-      <aside className={styles.sidebar}>
-        <div className={styles.controls}>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => updateParams({ q: e.target.value })}
-            placeholder="제목·요약 검색"
-            aria-label="글 제목 및 요약 검색"
-            className={styles.search}
-          />
-          <button
-            type="button"
-            className={styles.sortButton}
-            aria-pressed={order === 'asc'}
-            aria-label={order === 'desc' ? '정렬: 최신순 (오래된순으로 전환)' : '정렬: 오래된순 (최신순으로 전환)'}
-            onClick={() => updateParams({ sort: order === 'desc' ? 'asc' : 'desc' })}
-          >
-            {order === 'desc' ? '최신순 ↓' : '오래된순 ↑'}
-          </button>
+    <div className={styles.archive}>
+      <section className={styles.toolbar} aria-label="글 필터 및 검색">
+        <div className={styles.toolbarTop}>
+          <div className={styles.searchWrap}>
+            <span className={styles.searchPrompt} aria-hidden="true">/</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => updateParams({ q: e.target.value })}
+              placeholder="filter by title or summary..."
+              aria-label="글 제목 및 요약 검색"
+              className={styles.search}
+            />
+          </div>
+          <div className={styles.toolbarActions}>
+            <button
+              type="button"
+              className={styles.sortButton}
+              aria-pressed={order === 'asc'}
+              aria-label={order === 'desc' ? '정렬: 최신순 (오래된순으로 전환)' : '정렬: 오래된순 (최신순으로 전환)'}
+              onClick={() => updateParams({ sort: order === 'desc' ? 'asc' : 'desc' })}
+            >
+              {order === 'desc' ? 'date: desc ↓' : 'date: asc ↑'}
+            </button>
+            {hasFilter && (
+              initialTag ? (
+                <Link href="/" className={styles.resetButton}>
+                  clear
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.resetButton}
+                  onClick={() => updateParams({ q: null })}
+                >
+                  clear
+                </button>
+              )
+            )}
+          </div>
         </div>
 
-        <p className={styles.sidebarLabel}>태그</p>
-        <div className={styles.tags}>
+        <div className={styles.tags} role="navigation" aria-label="태그 필터">
           <Link
             href="/"
             aria-current={initialTag ? undefined : 'page'}
             className={[styles.tag, initialTag ? '' : styles.tagActive].join(' ')}
           >
-            <span>전체</span>
+            <span>all</span>
             {!tagCounts && <span className={styles.tagCount}>{totalCount}</span>}
           </Link>
           {allTags.map(([tag, count]) => (
@@ -128,29 +147,17 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
             </Link>
           ))}
         </div>
-      </aside>
+      </section>
 
       <section className={styles.feed}>
         <div className={styles.feedHeader}>
           <p className={styles.count} aria-live="polite">
             {initialTag ? `${initialTag} · ` : ''}
-            {`${visible.length}개의 글`}
+            {`${visible.length} entries`}
           </p>
-          {hasFilter && (
-            initialTag ? (
-              <Link href="/" className={styles.resetButton}>
-                전체 글 보기
-              </Link>
-            ) : (
-              <button
-                type="button"
-                className={styles.resetButton}
-                onClick={() => updateParams({ q: null })}
-              >
-                필터 초기화
-              </button>
-            )
-          )}
+          <span className={styles.feedColHint} aria-hidden="true">
+            DATE / WRITEUP
+          </span>
         </div>
 
         {visible.length === 0 ? (
@@ -168,42 +175,47 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
                   {featuredPost.series && (
                     <span className={styles.postSeries}>{featuredPost.series}</span>
                   )}
+                  <time dateTime={featuredPost.date} className={styles.postDate}>
+                    {formatPostDate(featuredPost.date)}
+                  </time>
                 </div>
                 <h2 className={styles.featuredTitle}>{featuredPost.title}</h2>
                 {featuredPost.summary && (
                   <p className={styles.featuredSummary}>{featuredPost.summary}</p>
                 )}
-                <div className={styles.postMeta}>
-                  <div className={styles.postMetaLeft}>
-                    <time dateTime={featuredPost.date} className={styles.postDate}>
-                      {formatPostDate(featuredPost.date)}
-                    </time>
-                    <TagChips tags={featuredPost.tags} limit={3} />
-                  </div>
+                <div className={styles.featuredBottom}>
+                  <TagChips tags={featuredPost.tags} limit={4} />
                   <span className={styles.readMore} aria-hidden="true">
-                    Read note →
+                    read →
                   </span>
                 </div>
               </Link>
             )}
 
-            <ol className={styles.posts}>
-              {gridPosts.map((post) => (
-                <li key={post.id} className={styles.post}>
-                  <Link href={`/article/${post.slug}`} prefetch={false} className={styles.postLink}>
-                    <div>
-                      {post.series && (
-                        <p className={styles.postSeries}>{post.series}</p>
+            <ol className={styles.indexList}>
+              {listPosts.map((post) => (
+                <li key={post.id} className={styles.indexItem}>
+                  <Link href={`/article/${post.slug}`} prefetch={false} className={styles.indexLink}>
+                    <time dateTime={post.date} className={styles.indexDate}>
+                      {formatPostDate(post.date)}
+                    </time>
+                    <div className={styles.indexBody}>
+                      <div className={styles.indexTitleRow}>
+                        {post.series && (
+                          <span className={styles.postSeries}>{post.series}</span>
+                        )}
+                        <h2 className={styles.indexTitle}>{post.title}</h2>
+                      </div>
+                      {post.summary && (
+                        <p className={styles.indexSummary}>{post.summary}</p>
                       )}
-                      <h2 className={styles.postTitle}>{post.title}</h2>
-                      {post.summary && <p className={styles.postDescription}>{post.summary}</p>}
+                      {post.tags.length > 0 && (
+                        <div className={styles.indexTags}>
+                          <TagChips tags={post.tags} limit={3} />
+                        </div>
+                      )}
                     </div>
-                    <div className={styles.postMeta}>
-                      <time dateTime={post.date} className={styles.postDate}>
-                        {formatPostDate(post.date)}
-                      </time>
-                      <TagChips tags={post.tags} limit={2} />
-                    </div>
+                    <span className={styles.indexArrow} aria-hidden="true">→</span>
                   </Link>
                 </li>
               ))}

@@ -10,9 +10,9 @@
 
 .headerInner {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 14px clamp(20px, 4vw, 48px);
+  padding: 12px clamp(20px, 4vw, 40px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -49,7 +49,8 @@
 }
 
 .navLink {
-  font-size: 14px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
@@ -72,14 +73,15 @@
   align-items: center;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
 }
 
 .translateBtn {
-  min-height: 34px;
-  padding: 0 10px;
-  font-size: 12px;
+  min-height: 32px;
+  padding: 0 9px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
   background: transparent;
@@ -134,16 +136,17 @@
 
 .footer {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1080px;
   margin: 5rem auto 0;
-  padding: 2rem clamp(20px, 4vw, 48px) 3rem;
+  padding: 1.75rem clamp(20px, 4vw, 40px) 2.5rem;
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 13px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
   color: var(--muted);
 }
 

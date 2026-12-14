@@ -48,9 +48,13 @@ export default async function TagPage({ params }) {
   return (
     <div>
       <main className={styles.container}>
-        <header className={styles.header}>
-          <h1>{`#${tag}`}</h1>
-          <p>{`${filtered.length}개의 글`}</p>
+        <header className={styles.tagHeader}>
+          <p className={styles.heroEyebrow}>
+            <span className={styles.heroPrompt} aria-hidden="true">~/</span>
+            <span>{`tag / ${tag}`}</span>
+          </p>
+          <h1>{tag}</h1>
+          <p className={styles.heroDesc}>{`${filtered.length}개의 관련 글이 있습니다.`}</p>
         </header>
 
         <PostList posts={filtered} initialTag={tag} tagCounts={tagCounts} />

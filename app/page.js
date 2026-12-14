@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getDatabase } from '../lib/notion';
-import { comparePostsDesc, normalizePost } from '../lib/posts';
+import { comparePostsDesc, formatPostDate, normalizePost } from '../lib/posts';
 import styles from './index.module.css';
 import PostList from '../components/post-list';
 import { SITE_NAME, buildOpenGraph } from '../lib/site';
@@ -24,34 +24,59 @@ export default async function Page() {
 
   const posts = database.map(normalizePost).sort(comparePostsDesc);
   const topicCount = new Set(posts.flatMap((p) => p.tags)).size;
+  const latestDate = posts[0]?.date ? formatPostDate(posts[0].date) : '—';
 
   return (
     <div>
       <main className={styles.container}>
-        <header className={[styles.header, styles.hero].join(' ')}>
-          <p className={styles.heroEyebrow}>
-            <span className={styles.heroPrompt} aria-hidden="true">$</span>
-            <span>~/computudy-note · CS &amp; Security Notes</span>
-          </p>
-          <h1>학습일지</h1>
-          <p className={styles.heroDesc}>정리된 학습 내용을 기록하는 블로그입니다.</p>
-          <div className={styles.heroMeta}>
-            <div className={styles.heroLinks}>
-              <Link href="/about" className={styles.heroLinkPrimary}>
-                About →
-              </Link>
-              <a
-                href="https://github.com/be-hum"
-                target="_blank"
-                rel="noreferrer noopener"
-                className={styles.heroLinkSecondary}
-              >
-                GitHub ↗
-              </a>
+        <header className={styles.hero}>
+          <div className={styles.heroGrid}>
+            <div className={styles.heroIntro}>
+              <p className={styles.heroEyebrow}>
+                <span className={styles.heroPrompt} aria-hidden="true">$</span>
+                <span>whoami · cs &amp; security research</span>
+              </p>
+              <h1>학습일지</h1>
+              <p className={styles.heroDesc}>정리된 학습 내용을 기록하는 블로그입니다.</p>
+              <div className={styles.heroLinks}>
+                <Link href="/about" className={styles.heroLinkPrimary}>
+                  cat ./about →
+                </Link>
+                <a
+                  href="https://github.com/be-hum"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={styles.heroLinkSecondary}
+                >
+                  github.com/be-hum ↗
+                </a>
+              </div>
             </div>
-            <p className={styles.heroStats}>
-              {`${posts.length} posts · ${topicCount} topics`}
-            </p>
+
+            <aside className={styles.dossier} aria-label="블로그 요약 정보">
+              <div className={styles.dossierHead}>
+                <span className={styles.dossierDot} aria-hidden="true" />
+                <span>be-hum@computudy-note</span>
+              </div>
+              <dl className={styles.dossierList}>
+                <div className={styles.dossierRow}>
+                  <dt>focus</dt>
+                  <dd>Security · Systems · AI</dd>
+                </div>
+                <div className={styles.dossierRow}>
+                  <dt>entries</dt>
+                  <dd>{`${posts.length} writeups`}</dd>
+                </div>
+                <div className={styles.dossierRow}>
+                  <dt>topics</dt>
+                  <dd>{`${topicCount} tags`}</dd>
+                </div>
+                <div className={styles.dossierRow}>
+                  <dt>updated</dt>
+                  <dd>{latestDate}</dd>
+                </div>
+              </dl>
+            </aside>
           </div>
         </header>
 

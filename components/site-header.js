@@ -9,6 +9,7 @@ import styles from './site-chrome.module.css';
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const isPosts = pathname === '/' || pathname.startsWith('/article') || pathname.startsWith('/tag');
   const isAbout = pathname === '/about';
 
   return (
@@ -20,14 +21,21 @@ export default function SiteHeader() {
         </Link>
         <nav className={styles.nav} aria-label="주 메뉴">
           <Link
+            href="/"
+            className={[styles.navLink, isPosts ? styles.navLinkActive : ''].join(' ')}
+            aria-current={pathname === '/' ? 'page' : undefined}
+          >
+            posts
+          </Link>
+          <Link
             href="/about"
             className={[styles.navLink, isAbout ? styles.navLinkActive : ''].join(' ')}
             aria-current={isAbout ? 'page' : undefined}
           >
-            About
+            about
           </Link>
           <a href="/rss.xml" className={[styles.navLink, styles.navRss].join(' ')}>
-            RSS
+            rss
           </a>
           <TranslateToggle />
           <ThemeToggle />
