@@ -1,6 +1,6 @@
 import '../styles/globals.css';
 // eslint-disable-next-line camelcase
-import { Noto_Sans_KR as NotoSansKR } from 'next/font/google';
+import { JetBrains_Mono as JetBrainsMono, Noto_Sans_KR as NotoSansKR } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
 import Providers from '../components/providers';
@@ -16,6 +16,12 @@ const notoSansKr = NotoSansKR({
   subsets: ['latin'],
   weight: ['400', '500', '700'],
   variable: '--font-sans',
+});
+
+const jetbrainsMono = JetBrainsMono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
 });
 
 export const metadata = {
@@ -44,7 +50,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ko" suppressHydrationWarning>
-      <body className={notoSansKr.variable}>
+      <body className={`${notoSansKr.variable} ${jetbrainsMono.variable}`}>
         <a href="#page-content" className="skipLink">
           본문으로 건너뛰기
         </a>

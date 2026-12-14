@@ -20,11 +20,21 @@
 }
 
 .brand {
-  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--fg);
   white-space: nowrap;
+}
+
+.brandPrompt {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .brand:hover {
@@ -53,12 +63,14 @@
 }
 
 .navLinkActive {
+  color: var(--accent);
   font-weight: 600;
 }
 
 .translateGroup {
   display: inline-flex;
   align-items: center;
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
@@ -111,13 +123,13 @@
 }
 
 .translateBtnActive {
-  color: var(--bg);
-  background: var(--fg);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .translateBtnActive:hover:not(:disabled) {
-  color: var(--bg);
-  background: var(--fg);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .footer {

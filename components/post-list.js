@@ -5,6 +5,24 @@ import Link from 'next/link';
 import { comparePostsAsc, comparePostsDesc, formatPostDate } from '../lib/posts';
 import styles from '../app/index.module.css';
 
+function TagChips({ tags, limit = 2 }) {
+  if (!tags?.length) return null;
+  const shown = tags.slice(0, limit);
+  const extra = tags.length - shown.length;
+  return (
+    <div className={styles.postTagList}>
+      {shown.map((tag) => (
+        <span key={tag} className={styles.postTagChip}>
+          {tag}
+        </span>
+      ))}
+      {extra > 0 && (
+        <span className={styles.postTagMore}>{`+${extra}`}</span>
+      )}
+    </div>
+  );
+}
+
 export default function PostList({ posts, initialTag = null, tagCounts = null }) {
   const [order, setOrder] = useState('desc');
   const [query, setQuery] = useState('');
@@ -61,6 +79,9 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
   }, [posts, query, order]);
 
   const hasFilter = Boolean(initialTag || query.trim());
+  const showFeatured = !hasFilter && order === 'desc' && visible.length > 1;
+  const featuredPost = showFeatured ? visible[0] : null;
+  const gridPosts = showFeatured ? visible.slice(1) : visible;
 
   return (
     <div className={styles.layout}>
@@ -135,29 +156,59 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
         {visible.length === 0 ? (
           <p className={styles.empty}>조건에 맞는 글이 없습니다.</p>
         ) : (
-          <ol className={styles.posts}>
-            {visible.map((post) => (
-              <li key={post.id} className={styles.post}>
-                <Link href={`/article/${post.slug}`} prefetch={false} className={styles.postLink}>
-                  <div>
-                    {post.series && (
-                      <p className={styles.postSeries}>{post.series}</p>
-                    )}
-                    <h2 className={styles.postTitle}>{post.title}</h2>
-                    {post.summary && <p className={styles.postDescription}>{post.summary}</p>}
-                  </div>
-                  <div className={styles.postMeta}>
-                    <time dateTime={post.date}>
-                      {formatPostDate(post.date)}
+          <>
+            {featuredPost && (
+              <Link
+                href={`/article/${featuredPost.slug}`}
+                prefetch={false}
+                className={styles.featuredCard}
+              >
+                <div className={styles.featuredTop}>
+                  <span className={styles.latestBadge}>LATEST</span>
+                  {featuredPost.series && (
+                    <span className={styles.postSeries}>{featuredPost.series}</span>
+                  )}
+                </div>
+                <h2 className={styles.featuredTitle}>{featuredPost.title}</h2>
+                {featuredPost.summary && (
+                  <p className={styles.featuredSummary}>{featuredPost.summary}</p>
+                )}
+                <div className={styles.postMeta}>
+                  <div className={styles.postMetaLeft}>
+                    <time dateTime={featuredPost.date} className={styles.postDate}>
+                      {formatPostDate(featuredPost.date)}
                     </time>
-                    {post.tags.length > 0 && (
-                      <span className={styles.postTags}>{post.tags.join(' · ')}</span>
-                    )}
+                    <TagChips tags={featuredPost.tags} limit={3} />
                   </div>
-                </Link>
-              </li>
-            ))}
-          </ol>
+                  <span className={styles.readMore} aria-hidden="true">
+                    Read note →
+                  </span>
+                </div>
+              </Link>
+            )}
+
+            <ol className={styles.posts}>
+              {gridPosts.map((post) => (
+                <li key={post.id} className={styles.post}>
+                  <Link href={`/article/${post.slug}`} prefetch={false} className={styles.postLink}>
+                    <div>
+                      {post.series && (
+                        <p className={styles.postSeries}>{post.series}</p>
+                      )}
+                      <h2 className={styles.postTitle}>{post.title}</h2>
+                      {post.summary && <p className={styles.postDescription}>{post.summary}</p>}
+                    </div>
+                    <div className={styles.postMeta}>
+                      <time dateTime={post.date} className={styles.postDate}>
+                        {formatPostDate(post.date)}
+                      </time>
+                      <TagChips tags={post.tags} limit={2} />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </>
         )}
       </section>
     </div>

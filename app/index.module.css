@@ -6,14 +6,55 @@
 }
 
 .header {
+  position: relative;
   padding: 40px 0 28px;
   margin-bottom: 32px;
   border-bottom: 1px solid var(--border);
 }
 
+.hero {
+  padding: 44px 0 32px;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 -16px 0 -16px;
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.55;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 90%);
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+}
+
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.heroPrompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .header h1 {
   margin: 0 0 8px;
-  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.85rem, 2.8vw, 2.4rem);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
@@ -23,6 +64,65 @@
   color: var(--muted);
   font-size: 15.5px;
   line-height: 1.6;
+}
+
+.heroDesc {
+  max-width: 600px;
+}
+
+.heroMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 20px;
+}
+
+.heroLinks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.heroLinkPrimary,
+.heroLinkSecondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.heroLinkPrimary {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+}
+
+.heroLinkPrimary:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.heroLinkSecondary {
+  color: var(--fg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.heroLinkSecondary:hover {
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+
+.heroStats {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .layout {
@@ -64,15 +164,15 @@
   padding: 9px 12px;
   font-size: 14px;
   color: var(--fg);
-  background: var(--surface);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   transition: border-color 0.15s, background-color 0.15s;
 }
 
 .search:focus {
-  border-color: var(--fg);
-  background: var(--bg);
+  border-color: var(--accent);
+  background: var(--bg-elevated);
 }
 
 .search::placeholder {
@@ -82,29 +182,32 @@
 .sortButton {
   min-height: 40px;
   padding: 9px 12px;
-  font-size: 13px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--fg);
-  background: var(--bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
   text-align: left;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
 .sortButton:hover {
-  border-color: var(--fg);
+  border-color: var(--border-strong);
+  background: var(--surface);
 }
 
 .sidebarLabel {
   margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .tags {
@@ -148,11 +251,11 @@
   font-weight: 500;
   color: var(--muted);
   background: transparent;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   cursor: pointer;
   text-align: left;
-  transition: color 0.12s, background-color 0.12s;
+  transition: color 0.12s, background-color 0.12s, border-color 0.12s;
 }
 
 .tag:hover {
@@ -162,24 +265,27 @@
 }
 
 .tagActive {
-  color: var(--bg);
-  background: var(--fg);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .tagActive:hover {
-  color: var(--bg);
-  background: var(--fg);
+  color: var(--accent);
+  background: var(--accent-soft);
   text-decoration: none;
 }
 
 .tagCount {
-  font-size: 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
 .tagActive .tagCount {
-  color: var(--bg);
-  opacity: 0.85;
+  color: var(--accent);
 }
 
 .feedHeader {
@@ -219,6 +325,82 @@
   font-size: 15px;
 }
 
+.featuredCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 24px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.featuredCard:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow);
+  text-decoration: none;
+}
+
+.featuredTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.latestBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 4px;
+}
+
+.featuredTitle {
+  margin: 0;
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  transition: color 0.12s;
+}
+
+.featuredCard:hover .featuredTitle {
+  color: var(--accent);
+}
+
+.featuredSummary {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.postMetaLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.readMore {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 .posts {
   list-style: none;
   margin: 0;
@@ -239,31 +421,39 @@
   gap: 16px;
   width: 100%;
   padding: 22px;
-  background: var(--bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   color: inherit;
   transition: border-color 0.15s, background-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
 .postLink:hover {
-  border-color: var(--fg);
-  background: var(--surface);
+  border-color: var(--border-strong);
   transform: translateY(-2px);
   box-shadow: var(--card-shadow);
   text-decoration: none;
 }
 
 .postSeries {
-  margin: 0 0 6px;
-  font-size: 12px;
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
   font-weight: 600;
   color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 4px;
+}
+
+.featuredTop .postSeries {
+  margin: 0;
 }
 
 .postTitle {
   margin: 0 0 8px;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.45;
@@ -290,17 +480,46 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.postTags {
+.postDate {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.postTagList {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.postTagChip,
+.postTagMore {
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.postTagMore {
+  font-family: var(--font-mono), ui-monospace, monospace;
 }
 
 .notFound {
@@ -312,6 +531,7 @@
 
 .notFoundCode {
   margin: 0 0 8px;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;

@@ -15,6 +15,7 @@ export default function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link href="/" className={styles.brand}>
+          <span className={styles.brandPrompt} aria-hidden="true">~/</span>
           {SITE_NAME}
         </Link>
         <nav className={styles.nav} aria-label="주 메뉴">
