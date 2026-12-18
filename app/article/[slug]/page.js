@@ -42,17 +42,19 @@ export async function generateMetadata({ params }) {
     .map((t) => t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim())
     .filter(Boolean);
   const date = page.properties?.date?.date?.start ?? page.created_time;
+  // Same encoding as the sitemap, so canonical and sitemap URLs match exactly.
+  const path = `/article/${encodeURIComponent(slug)}`;
 
   return {
     title,
     description,
     keywords,
-    alternates: { canonical: `/article/${slug}` },
+    alternates: { canonical: path },
     openGraph: buildOpenGraph({
       title,
       description,
       type: 'article',
-      url: `/article/${slug}`,
+      url: path,
       publishedTime: date,
       modifiedTime: page.last_edited_time,
       tags,
@@ -91,8 +93,11 @@ export default async function Page({ params }) {
     datePublished: currentPost.date,
     dateModified: page.last_edited_time ?? currentPost.date,
     url: `${SITE_URL}/article/${encodeURIComponent(slug)}`,
+    mainEntityOfPage: `${SITE_URL}/article/${encodeURIComponent(slug)}`,
     image: `${SITE_URL}${OG_IMAGE.url}`,
+    inLanguage: 'ko-KR',
     keywords: currentPost.tags,
+    author: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
