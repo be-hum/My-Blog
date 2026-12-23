@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { notionRequest } from '../../../lib/notion';
+import resolveAssetUrl from '../../../lib/notion-assets';
 
 // Notion-hosted files live behind signed S3 URLs that expire after ~1 hour,
 // so pages can't link to them directly. This route resolves a fresh signed URL
@@ -14,32 +14,12 @@ import { notionRequest } from '../../../lib/notion';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
-// Signed URLs last ~1 hour; reuse one for a bit less than that.
-const SIGNED_URL_TTL_MS = 50 * 60 * 1000;
-// Serverless responses are capped at 4.5 MB on Vercel. Bigger files keep the
-// old redirect so they still load.
-const MAX_PROXY_BYTES = 4 * 1024 * 1024;
-const CDN_CACHE = 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800';
+// Vercel caps buffered function responses at 4.5 MB but exempts streamed ones,
+// and its CDN caches streamed responses up to 20 MB. Anything bigger keeps the
+// old redirect so it still loads.
+const MAX_PROXY_BYTES = 20 * 1024 * 1024;
+const CDN_CACHE = 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=2592000';
 const REDIRECT_CACHE = 'public, max-age=3000, s-maxage=3000';
-
-// Per-instance memo so repeated hits don't each spend a Notion API call.
-const urlCache = new Map();
-
-function extractUrl(block) {
-  const value = block?.[block?.type];
-  if (!value) return null;
-  return value.type === 'external' ? value.external?.url : value.file?.url;
-}
-
-async function resolveUrl(blockId) {
-  const key = blockId.replaceAll('-', '').toLowerCase();
-  const hit = urlCache.get(key);
-  if (hit && hit.expires > Date.now()) return hit.url;
-  const block = await notionRequest((n) => n.blocks.retrieve({ block_id: blockId }));
-  const url = extractUrl(block);
-  if (url) urlCache.set(key, { url, expires: Date.now() + SIGNED_URL_TTL_MS });
-  return url;
-}
 
 function redirectTo(url) {
   return NextResponse.redirect(url, {
@@ -57,7 +37,7 @@ export async function GET(request) {
 
   let url;
   try {
-    url = await resolveUrl(blockId);
+    url = await resolveAssetUrl(blockId);
   } catch (error) {
     if (error?.status === 404) {
       return NextResponse.json({ error: 'Asset not found' }, { status: 404 });
@@ -86,7 +66,7 @@ export async function GET(request) {
 
   const length = Number(upstream.headers.get('content-length'));
   if (!Number.isFinite(length) || length <= 0 || length > MAX_PROXY_BYTES) {
-    // Unknown or too large for a function response: fall back to redirecting.
+    // Unknown or too large to stream through the CDN: fall back to redirecting.
     upstream.body.cancel?.();
     return redirectTo(url);
   }
