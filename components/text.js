@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { resolveNotionHref } from '../lib/notion-links';
+import { replaceLegacyUrl, resolveNotionHref } from '../lib/notion-links';
 import styles from '../styles/post.module.css';
 
 const NOTION_COLORS = new Set([
@@ -51,10 +51,11 @@ export default function Text({ title, pageSlugMap }) {
 
     let rendered = content;
     if (link) {
+      const label = replaceLegacyUrl(content);
       rendered = isInternal ? (
-        <Link href={link}>{content}</Link>
+        <Link href={link}>{label}</Link>
       ) : (
-        <a href={link} target="_blank" rel="noreferrer noopener">{content}</a>
+        <a href={link} target="_blank" rel="noreferrer noopener">{label}</a>
       );
     }
 
