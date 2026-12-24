@@ -3,7 +3,9 @@ import { getDatabase } from '../lib/notion';
 import { comparePostsDesc, formatPostDate, normalizePost } from '../lib/posts';
 import styles from './index.module.css';
 import PostList from '../components/post-list';
-import { SITE_NAME, buildOpenGraph } from '../lib/site';
+import {
+  SITE_DESCRIPTION, SITE_NAME, SITE_URL, buildOpenGraph,
+} from '../lib/site';
 
 export const databaseId = process.env?.NOTION_DATABASE_ID ?? 'NOTION_DATABASE_ID';
 
@@ -19,6 +21,17 @@ export const metadata = {
   openGraph: buildOpenGraph({ url: '/' }),
 };
 
+// Google reads the site name shown in search results from this, on the home page.
+const websiteJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: 'computudy-note',
+  url: `${SITE_URL}/`,
+  description: SITE_DESCRIPTION,
+  inLanguage: 'ko-KR',
+}).replace(/</g, '\\u003c');
+
 export default async function Page() {
   const database = await getDatabase();
 
@@ -28,6 +41,11 @@ export default async function Page() {
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
+      />
       <main className={styles.container}>
         <header className={styles.hero}>
           <div className={styles.heroGrid}>

@@ -40,33 +40,36 @@
   font-size: 16px;
 }
 
+/* Notion heading_N renders as h(N+1), because the post title is the only h1. */
 .container h1,
 .container h2,
 .container h3,
-.container h4 {
+.container h4,
+.container h5 {
   scroll-margin-top: 76px;
 }
 
-.container h1 {
+.container h1,
+.container h2 {
   font-size: 1.75rem;
   margin: 2.3rem 0 0.85rem;
   padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--border);
 }
 
-.container h2 {
+.container h3 {
   font-size: 1.35rem;
   margin: 2rem 0 0.7rem;
   padding-bottom: 0.3rem;
   border-bottom: 1px solid var(--border);
 }
 
-.container h3 {
+.container h4 {
   font-size: 1.15rem;
   margin: 1.5rem 0 0.5rem;
 }
 
-.container h4 {
+.container h5 {
   font-size: 1rem;
   margin: 1.25rem 0 0.4rem;
 }

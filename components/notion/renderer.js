@@ -54,29 +54,30 @@ export function renderBlock(block, options = {}) {
           )}
         </>
       );
+    // The post title is the page's only <h1>, so body headings start at <h2>.
     case 'heading_1':
-      return (
-        <h1 id={getHeadingId(id)}>
-          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
-        </h1>
-      );
-    case 'heading_2':
       return (
         <h2 id={getHeadingId(id)}>
           <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h2>
       );
-    case 'heading_3':
+    case 'heading_2':
       return (
         <h3 id={getHeadingId(id)}>
           <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h3>
       );
-    case 'heading_4':
+    case 'heading_3':
       return (
         <h4 id={getHeadingId(id)}>
           <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
         </h4>
+      );
+    case 'heading_4':
+      return (
+        <h5 id={getHeadingId(id)}>
+          <Text title={value.rich_text} pageSlugMap={pageSlugMap} />
+        </h5>
       );
     case 'callout':
       return (
