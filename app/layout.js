@@ -36,6 +36,13 @@ export const metadata = {
     card: 'summary_large_image',
     images: [OG_IMAGE.url],
   },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
   alternates: {
     types: { 'application/rss+xml': [{ url: '/rss.xml', title: SITE_NAME }] },
   },
