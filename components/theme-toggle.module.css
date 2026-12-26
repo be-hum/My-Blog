@@ -1,25 +1,30 @@
+/* Hallmark · part of the system stamped in styles/globals.css */
 .toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   cursor: pointer;
-  color: var(--fg);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  transition: border-color 0.15s, color 0.15s, transform 0.15s;
+  color: var(--color-ink);
+  background: transparent;
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-pill);
 }
 
 .toggle:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .toggle:active {
-  transform: scale(0.92);
+  opacity: 0.8;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .icon {

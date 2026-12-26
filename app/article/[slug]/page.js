@@ -143,27 +143,21 @@ export default async function Page({ params }) {
         <div className={styles.articleMain}>
           <header className={styles.articleHeader}>
             <div className={styles.breadcrumb}>
-              <Link href="/" className={styles.back}>
-                ← ~/posts
-              </Link>
-              <span className={styles.pathSlug} aria-hidden="true">
-                {`/article/${currentPost.slug}`}
-              </span>
+              <Link href="/" className={styles.back}>글 목록</Link>
             </div>
             <h1 className={styles.name}>
               <Text title={page.properties?.title?.title} />
             </h1>
             {currentPost.series && seriesIndex >= 0 && (
               <p className={styles.seriesBadge}>
-                {`SERIES · ${currentPost.series} (${seriesIndex + 1}/${seriesPosts.length})`}
+                {`${currentPost.series} 시리즈, ${seriesPosts.length}편 중 ${seriesIndex + 1}편`}
               </p>
             )}
             <div className={styles.meta}>
               <time dateTime={currentPost.date}>
                 {formatPostDate(currentPost.date)}
               </time>
-              <span aria-hidden="true">·</span>
-              <span>{`~${readingMinutes} min read`}</span>
+              <span>{`읽는 데 약 ${readingMinutes}분`}</span>
               {currentPost.tags.length > 0 && (
                 <div className={styles.metaTags}>
                   {currentPost.tags.map((tag) => (
@@ -211,7 +205,7 @@ export default async function Page({ params }) {
                 {prevPost ? (
                   <Link href={`/article/${prevPost.slug}`} className={styles.postNavItem}>
                     <span className={styles.postNavLabel}>
-                      {currentPost.series ? '← 이전 편' : '← 이전 글'}
+                      {currentPost.series ? '이전 편' : '이전 글'}
                     </span>
                     <span className={styles.postNavTitle}>{prevPost.title}</span>
                   </Link>
@@ -222,7 +216,7 @@ export default async function Page({ params }) {
                     className={[styles.postNavItem, styles.postNavNext].join(' ')}
                   >
                     <span className={styles.postNavLabel}>
-                      {currentPost.series ? '다음 편 →' : '다음 글 →'}
+                      {currentPost.series ? '다음 편' : '다음 글'}
                     </span>
                     <span className={styles.postNavTitle}>{nextPost.title}</span>
                   </Link>
@@ -232,7 +226,7 @@ export default async function Page({ params }) {
 
             <div className={styles.bottomBar}>
               <a href="#top" className={styles.back}>
-                ↑ 맨 위로
+                맨 위로
               </a>
             </div>
           </article>

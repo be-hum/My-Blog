@@ -30,7 +30,7 @@ export default function CodeBlock({ code, language }) {
           onClick={handleCopy}
           aria-label="코드 복사"
         >
-          {copied ? '복사됨 ✓' : '복사'}
+          {copied ? '복사됨' : '복사'}
         </button>
       </div>
       <pre className={styles.pre}>

@@ -5,11 +5,17 @@ import styles from './site-chrome.module.css';
 export default function SiteFooter() {
   return (
     <footer className={styles.footer}>
-      <span>{`© ${new Date().getFullYear()} ${SITE_NAME}`}</span>
-      <div className={styles.footerLinks}>
-        <Link href="/about">About</Link>
-        <a href="/rss.xml">RSS</a>
-        <a href="/sitemap.xml">Sitemap</a>
+      <div className={styles.footerInner}>
+        <p className={styles.footerMark}>
+          <span className={styles.brandMark} aria-hidden="true">~/</span>
+          {SITE_NAME}
+        </p>
+        <div className={styles.footerLinks}>
+          <Link href="/about">About</Link>
+          <a href="/rss.xml">RSS</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
+        <p className={styles.copyright}>{`© ${new Date().getFullYear()} ${SITE_NAME}`}</p>
       </div>
     </footer>
   );

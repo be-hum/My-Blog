@@ -16,7 +16,7 @@ export default function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link href="/" className={styles.brand}>
-          <span className={styles.brandPrompt} aria-hidden="true">~/</span>
+          <span className={styles.brandMark} aria-hidden="true">~/</span>
           {SITE_NAME}
         </Link>
         <nav className={styles.nav} aria-label="주 메뉴">
@@ -25,21 +25,23 @@ export default function SiteHeader() {
             className={[styles.navLink, isPosts ? styles.navLinkActive : ''].join(' ')}
             aria-current={pathname === '/' ? 'page' : undefined}
           >
-            posts
+            글
           </Link>
           <Link
             href="/about"
             className={[styles.navLink, isAbout ? styles.navLinkActive : ''].join(' ')}
             aria-current={isAbout ? 'page' : undefined}
           >
-            about
+            소개
           </Link>
-          <a href="/rss.xml" className={[styles.navLink, styles.navRss].join(' ')}>
-            rss
+          <a href="/rss.xml" className={styles.navLink}>
+            RSS
           </a>
+        </nav>
+        <div className={styles.controls}>
           <TranslateToggle />
           <ThemeToggle />
-        </nav>
+        </div>
       </div>
     </header>
   );

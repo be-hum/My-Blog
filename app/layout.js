@@ -14,13 +14,13 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 const ibmPlexSansKr = IBMPlexSansKR({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   variable: '--font-sans',
 });
 
 const ibmPlexMono = IBMPlexMono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500'],
   variable: '--font-mono',
 });
 
@@ -56,8 +56,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ko" suppressHydrationWarning>
-      <body className={`${ibmPlexSansKr.variable} ${ibmPlexMono.variable}`}>
+    <html
+      lang="ko"
+      className={`${ibmPlexSansKr.variable} ${ibmPlexMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
         <a href="#page-content" className="skipLink">
           본문으로 건너뛰기
         </a>
