@@ -5,25 +5,21 @@ import Link from 'next/link';
 import { comparePostsAsc, comparePostsDesc, formatPostDate } from '../lib/posts';
 import styles from '../app/index.module.css';
 
-function TagChips({ tags, limit = 2 }) {
-  if (!tags?.length) return null;
-  const shown = tags.slice(0, limit);
-  const extra = tags.length - shown.length;
-  return (
-    <div className={styles.postTagList}>
-      {shown.map((tag) => (
-        <span key={tag} className={styles.postTagChip}>
-          {tag}
-        </span>
-      ))}
-      {extra > 0 && (
-        <span className={styles.postTagMore}>{`+${extra}`}</span>
-      )}
-    </div>
-  );
+// Consecutive posts of the same year share one heading, whatever the sort order.
+function groupByYear(posts) {
+  const groups = [];
+  posts.forEach((post) => {
+    const year = formatPostDate(post.date).slice(0, 4);
+    const last = groups[groups.length - 1];
+    if (last?.year === year) last.posts.push(post);
+    else groups.push({ year, posts: [post] });
+  });
+  return groups;
 }
 
-export default function PostList({ posts, initialTag = null, tagCounts = null }) {
+export default function PostList({
+  posts, initialTag = null, tagCounts = null, children,
+}) {
   const [order, setOrder] = useState('desc');
   const [query, setQuery] = useState('');
 
@@ -63,11 +59,6 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [posts, tagCounts]);
 
-  const totalCount = useMemo(() => {
-    if (!tagCounts) return posts.length;
-    return tagCounts.reduce((max, [, c]) => Math.max(max, c), posts.length);
-  }, [tagCounts, posts.length]);
-
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = posts.filter((p) => (
@@ -79,149 +70,113 @@ export default function PostList({ posts, initialTag = null, tagCounts = null })
   }, [posts, query, order]);
 
   const hasFilter = Boolean(initialTag || query.trim());
-  const showFeatured = !hasFilter && order === 'desc' && visible.length > 1;
-  const featuredPost = showFeatured ? visible[0] : null;
-  const listPosts = showFeatured ? visible.slice(1) : visible;
+  // Only the unfiltered newest-first index points at its latest post.
+  const latestId = !hasFilter && order === 'desc' && visible.length > 1 ? visible[0].id : null;
+  const years = useMemo(() => groupByYear(visible), [visible]);
 
   return (
-    <div className={styles.archive}>
-      <section className={styles.toolbar} aria-label="글 필터 및 검색">
-        <div className={styles.toolbarTop}>
-          <div className={styles.searchWrap}>
-            <span className={styles.searchPrompt} aria-hidden="true">/</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => updateParams({ q: e.target.value })}
-              placeholder="filter by title or summary..."
-              aria-label="글 제목 및 요약 검색"
-              className={styles.search}
-            />
-          </div>
-          <div className={styles.toolbarActions}>
+    <div className={styles.layout}>
+      <div className={styles.side}>
+        <header className={styles.intro}>{children}</header>
+
+        <input
+          type="search"
+          name="q"
+          value={query}
+          onChange={(e) => updateParams({ q: e.target.value })}
+          placeholder="제목이나 요약으로 찾기"
+          aria-label="글 제목 및 요약 검색"
+          className={styles.search}
+        />
+
+        <nav aria-label="태그 필터">
+          <p className={styles.tagsHead}>{`태그 ${allTags.length}개`}</p>
+          <ul className={styles.tags}>
+            <li>
+              <Link
+                href="/"
+                aria-current={initialTag ? undefined : 'page'}
+                className={[styles.tag, initialTag ? '' : styles.tagActive].join(' ')}
+              >
+                <span>전체</span>
+                {!tagCounts && <span className={styles.figure}>{posts.length}</span>}
+              </Link>
+            </li>
+            {allTags.map(([tag, count]) => (
+              <li key={tag}>
+                <Link
+                  href={`/tag/${encodeURIComponent(tag)}`}
+                  aria-current={tag === initialTag ? 'page' : undefined}
+                  className={[styles.tag, tag === initialTag ? styles.tagActive : ''].join(' ')}
+                >
+                  <span>{tag}</span>
+                  <span className={styles.figure}>{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <section className={styles.sheet} aria-label="글 목록">
+        <div className={styles.sheetHead}>
+          <p aria-live="polite">{`글 ${visible.length}편`}</p>
+          <div className={styles.sheetActions}>
+            {hasFilter && (
+              initialTag ? (
+                <Link href="/" className={styles.button}>전체 글 보기</Link>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.button}
+                  onClick={() => updateParams({ q: null })}
+                >
+                  검색 지우기
+                </button>
+              )
+            )}
             <button
               type="button"
-              className={styles.sortButton}
+              className={styles.button}
               aria-pressed={order === 'asc'}
               aria-label={order === 'desc' ? '정렬: 최신순 (오래된순으로 전환)' : '정렬: 오래된순 (최신순으로 전환)'}
               onClick={() => updateParams({ sort: order === 'desc' ? 'asc' : 'desc' })}
             >
-              {order === 'desc' ? 'date: desc ↓' : 'date: asc ↑'}
+              {order === 'desc' ? '최신순' : '오래된순'}
             </button>
-            {hasFilter && (
-              initialTag ? (
-                <Link href="/" className={styles.resetButton}>
-                  clear
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className={styles.resetButton}
-                  onClick={() => updateParams({ q: null })}
-                >
-                  clear
-                </button>
-              )
-            )}
           </div>
         </div>
 
-        <div className={styles.tags} role="navigation" aria-label="태그 필터">
-          <Link
-            href="/"
-            aria-current={initialTag ? undefined : 'page'}
-            className={[styles.tag, initialTag ? '' : styles.tagActive].join(' ')}
-          >
-            <span>all</span>
-            {!tagCounts && <span className={styles.tagCount}>{totalCount}</span>}
-          </Link>
-          {allTags.map(([tag, count]) => (
-            <Link
-              key={tag}
-              href={`/tag/${encodeURIComponent(tag)}`}
-              aria-current={tag === initialTag ? 'page' : undefined}
-              className={[styles.tag, tag === initialTag ? styles.tagActive : ''].join(' ')}
-            >
-              <span>{tag}</span>
-              <span className={styles.tagCount}>{count}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.feed}>
-        <div className={styles.feedHeader}>
-          <p className={styles.count} aria-live="polite">
-            {initialTag ? `${initialTag} · ` : ''}
-            {`${visible.length} entries`}
-          </p>
-          <span className={styles.feedColHint} aria-hidden="true">
-            DATE / WRITEUP
-          </span>
-        </div>
-
-        {visible.length === 0 ? (
+        {visible.length === 0 && (
           <p className={styles.empty}>조건에 맞는 글이 없습니다.</p>
-        ) : (
-          <>
-            {featuredPost && (
-              <Link
-                href={`/article/${featuredPost.slug}`}
-                prefetch={false}
-                className={styles.featuredCard}
-              >
-                <div className={styles.featuredTop}>
-                  <span className={styles.latestBadge}>LATEST</span>
-                  {featuredPost.series && (
-                    <span className={styles.postSeries}>{featuredPost.series}</span>
-                  )}
-                  <time dateTime={featuredPost.date} className={styles.postDate}>
-                    {formatPostDate(featuredPost.date)}
-                  </time>
-                </div>
-                <h2 className={styles.featuredTitle}>{featuredPost.title}</h2>
-                {featuredPost.summary && (
-                  <p className={styles.featuredSummary}>{featuredPost.summary}</p>
-                )}
-                <div className={styles.featuredBottom}>
-                  <TagChips tags={featuredPost.tags} limit={4} />
-                  <span className={styles.readMore} aria-hidden="true">
-                    read →
-                  </span>
-                </div>
-              </Link>
-            )}
+        )}
 
-            <ol className={styles.indexList}>
-              {listPosts.map((post) => (
-                <li key={post.id} className={styles.indexItem}>
-                  <Link href={`/article/${post.slug}`} prefetch={false} className={styles.indexLink}>
-                    <time dateTime={post.date} className={styles.indexDate}>
-                      {formatPostDate(post.date)}
+        {years.map(({ year, posts: yearPosts }) => (
+          <section key={year} className={styles.year}>
+            <div className={styles.yearHead}>
+              <h2>{year}</h2>
+              <span className={styles.yearCount}>{`${yearPosts.length}편`}</span>
+            </div>
+            <ol className={styles.rows}>
+              {yearPosts.map((post) => (
+                <li key={post.id}>
+                  <Link
+                    href={`/article/${post.slug}`}
+                    prefetch={false}
+                    className={[styles.row, post.id === latestId ? styles.rowLatest : ''].join(' ')}
+                  >
+                    <time dateTime={post.date} className={styles.rowDate}>
+                      {formatPostDate(post.date).slice(5)}
                     </time>
-                    <div className={styles.indexBody}>
-                      <div className={styles.indexTitleRow}>
-                        {post.series && (
-                          <span className={styles.postSeries}>{post.series}</span>
-                        )}
-                        <h2 className={styles.indexTitle}>{post.title}</h2>
-                      </div>
-                      {post.summary && (
-                        <p className={styles.indexSummary}>{post.summary}</p>
-                      )}
-                      {post.tags.length > 0 && (
-                        <div className={styles.indexTags}>
-                          <TagChips tags={post.tags} limit={3} />
-                        </div>
-                      )}
-                    </div>
-                    <span className={styles.indexArrow} aria-hidden="true">→</span>
+                    <span className={styles.rowSeries}>{post.series}</span>
+                    <h3 className={styles.rowTitle}>{post.title}</h3>
+                    <span className={styles.rowTags}>{post.tags.join(', ')}</span>
                   </Link>
                 </li>
               ))}
             </ol>
-          </>
-        )}
+          </section>
+        ))}
       </section>
     </div>
   );

@@ -27,14 +27,9 @@ export default async function About() {
 
   return (
     <main className={styles.articleLayout}>
-      <article className={styles.container}>
+      <article className={`${styles.container} ${styles.single}`}>
         <div className={styles.breadcrumb}>
-          <Link href="/" className={styles.back}>
-            ← ~/posts
-          </Link>
-          <span className={styles.pathSlug} aria-hidden="true">
-            /about
-          </span>
+          <Link href="/" className={styles.back}>글 목록</Link>
         </div>
         <h1 className={styles.name}>
           <Text title={page.properties.title?.title} />

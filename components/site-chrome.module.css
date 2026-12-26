@@ -1,166 +1,177 @@
+/* Hallmark · part of the system stamped in styles/globals.css */
 .header {
   position: sticky;
   top: 0;
-  z-index: 40;
-  background: var(--bg-translucent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
+  z-index: var(--z-sticky-nav);
+  background: var(--color-paper);
+  border-bottom: var(--rule-bar) solid var(--color-ink);
 }
 
 .headerInner {
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 12px clamp(20px, 4vw, 40px);
+  max-width: var(--container);
+  min-height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--fg);
-  white-space: nowrap;
-}
-
-.brandPrompt {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 14px;
+  margin-right: auto;
+  padding-block: var(--space-xs);
+  font-size: var(--text-lg);
   font-weight: 600;
-  color: var(--accent);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.brand:hover {
-  color: var(--accent);
-  text-decoration: none;
+/* The ~/ mark is the site's logo, the same one as the favicon. */
+.brandMark {
+  margin-right: var(--space-2xs);
+  font-family: var(--font-outlier);
+  color: var(--color-accent);
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: var(--space-lg);
 }
 
 .navLink {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 13px;
+  padding-block: var(--space-sm);
+  font-size: var(--text-md);
   font-weight: 500;
-  color: var(--muted);
   white-space: nowrap;
-  transition: color 0.15s;
-}
-
-.navLink:hover,
-.navLinkActive {
-  color: var(--fg);
   text-decoration: none;
 }
 
+.navLink:hover {
+  color: var(--color-accent);
+}
+
 .navLinkActive {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 .translateGroup {
   display: inline-flex;
-  align-items: center;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  overflow: hidden;
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-pill);
 }
 
 .translateBtn {
-  min-height: 32px;
-  padding: 0 9px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--muted);
+  min-width: 40px;
+  height: 38px;
+  padding: 0 var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
   background: transparent;
-  border: none;
+  border: 0;
   cursor: pointer;
-  transition: color 0.15s, background-color 0.15s;
-}
-
-@media (max-width: 560px) {
-  .headerInner {
-    gap: 10px;
-  }
-
-  .brand {
-    font-size: 15px;
-  }
-
-  .nav {
-    gap: 12px;
-  }
-}
-
-@media (max-width: 420px) {
-  .navRss {
-    display: none;
-  }
 }
 
 .translateBtn + .translateBtn {
-  border-left: 1px solid var(--border);
+  border-left: var(--rule-hair) solid var(--color-muted);
 }
 
 .translateBtn:hover:not(:disabled) {
-  color: var(--fg);
-  background: var(--surface);
+  color: var(--color-accent);
+}
+
+.translateBtn:active {
+  opacity: 0.8;
 }
 
 .translateBtn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: wait;
 }
 
-.translateBtnActive {
-  color: var(--accent);
-  background: var(--accent-soft);
+.translateBtnActive,
+.translateBtnActive:hover:not(:disabled) {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
 }
 
-.translateBtnActive:hover:not(:disabled) {
-  color: var(--accent);
-  background: var(--accent-soft);
+.translateBtn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* On a phone the links take a second line, so nothing runs past the edge. */
+@media (max-width: 40rem) {
+  .header {
+    position: static;
+  }
+
+  .headerInner {
+    flex-wrap: wrap;
+    gap: 0 var(--space-sm);
+    padding-top: var(--space-xs);
+  }
+
+  .brand {
+    font-size: 1.0625rem;
+  }
+
+  .nav {
+    order: 1;
+    width: 100%;
+  }
 }
 
 .footer {
   width: 100%;
-  max-width: 1080px;
-  margin: 5rem auto 0;
-  padding: 1.75rem clamp(20px, 4vw, 40px) 2.5rem;
-  border-top: 1px solid var(--border);
+  max-width: var(--container);
+  margin: var(--space-3xl) auto 0;
+  padding: 0 var(--gutter) var(--space-2xl);
+}
+
+.footerInner {
+  padding-top: var(--space-lg);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--muted);
+  gap: var(--space-lg);
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+
+.footerMark {
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .footerLinks {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  font-size: var(--text-md);
 }
 
 .footerLinks a {
-  color: var(--muted);
+  padding-block: var(--space-xs);
+  text-decoration-color: var(--color-accent);
 }
 
-.footerLinks a:hover {
-  color: var(--fg);
-  text-decoration: none;
+.copyright {
+  width: 100%;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }

@@ -10,7 +10,7 @@ export default function ReadingProgress() {
     const update = () => {
       const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
       const total = scrollHeight - clientHeight;
-      setProgress(total > 0 ? Math.min(100, Math.max(0, (scrollTop / total) * 100)) : 0);
+      setProgress(total > 0 ? Math.min(1, Math.max(0, scrollTop / total)) : 0);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -19,7 +19,7 @@ export default function ReadingProgress() {
 
   return (
     <div className={styles.progressTrack} aria-hidden="true">
-      <div className={styles.progressBar} style={{ width: `${progress}%` }} />
+      <div className={styles.progressBar} style={{ transform: `scaleX(${progress})` }} />
     </div>
   );
 }
