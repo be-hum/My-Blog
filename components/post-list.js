@@ -168,18 +168,8 @@ export default function PostList({
                     <time dateTime={post.date} className={styles.rowDate}>
                       {formatPostDate(post.date).slice(5)}
                     </time>
-                    <div className={styles.rowBody}>
-                      <h3 className={styles.rowTitle}>{post.title}</h3>
-                      {post.summary && (
-                        <p className={styles.rowSummary}>{post.summary}</p>
-                      )}
-                    </div>
-                    <div className={styles.rowMeta}>
-                      {post.series}
-                      {post.tags.length > 0 && (
-                        <span className={styles.rowTags}>{post.tags.join(', ')}</span>
-                      )}
-                    </div>
+                    <h3 className={styles.rowTitle}>{post.title}</h3>
+                    <span className={styles.rowTags}>{post.tags.join(', ')}</span>
                   </Link>
                 </li>
               ))}

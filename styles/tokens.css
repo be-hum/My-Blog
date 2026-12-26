@@ -1,5 +1,6 @@
 /* Tokens: Hallmark's Almanac theme. The accent is the teal of the site's own
-   ~/ mark (public/icon-192.png) instead of the theme's magenta, and the faces
+   ~/ mark (public/icon-192.png) instead of the theme's magenta, the light paper is
+   near-white instead of slate so the two modes read as clearly different, and the faces
    are IBM Plex because the theme's own have no Hangul. */
 :root {
   color-scheme: light;
@@ -53,19 +54,19 @@
   --z-tooltip: 600;
 
   /* Colour */
-  --color-paper: oklch(84% 0.012 245);
-  --color-paper-2: oklch(88% 0.010 245);
-  --color-paper-3: oklch(77% 0.012 245);
-  --color-sheet: oklch(93.5% 0.008 245);
+  --color-paper: oklch(96.5% 0.006 230);
+  --color-paper-2: oklch(93% 0.010 220);
+  --color-paper-3: oklch(89% 0.012 220);
+  --color-sheet: oklch(99.3% 0.002 230);
   --color-ink: oklch(16% 0.020 245);
   --color-ink-2: oklch(24% 0.018 245);
-  --color-muted: oklch(38% 0.016 245);
-  --color-rule: oklch(73% 0.013 240);
+  --color-muted: oklch(45% 0.016 245);
+  --color-rule: oklch(86% 0.010 235);
   --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(41% 0.080 187);
-  --color-accent-2: oklch(34% 0.070 187);
-  --color-accent-ink: oklch(97% 0.006 245);
-  --color-focus: oklch(42% 0.085 187);
+  --color-accent: oklch(47% 0.095 187);
+  --color-accent-2: oklch(39% 0.080 187);
+  --color-accent-ink: oklch(98.5% 0.003 230);
+  --color-focus: oklch(48% 0.098 187);
 
   /* Code is an ink panel in both modes, so it needs one syntax palette. */
   --color-code: oklch(19% 0.020 245);
@@ -103,20 +104,20 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-paper: oklch(15% 0.012 245);
-  --color-paper-2: oklch(24% 0.013 245);
-  --color-paper-3: oklch(28% 0.014 245);
-  --color-sheet: oklch(19% 0.012 245);
+  --color-paper: oklch(13.5% 0.014 250);
+  --color-paper-2: oklch(26% 0.018 250);
+  --color-paper-3: oklch(30% 0.018 250);
+  --color-sheet: oklch(19.5% 0.016 250);
   --color-ink: oklch(94% 0.008 245);
   --color-ink-2: oklch(87% 0.010 245);
   --color-muted: oklch(72% 0.014 245);
-  --color-rule: oklch(32% 0.014 240);
+  --color-rule: oklch(34% 0.018 250);
   --color-rule-2: oklch(62% 0.018 240);
-  --color-accent: oklch(80% 0.110 185);
-  --color-accent-2: oklch(86% 0.100 185);
+  --color-accent: oklch(83% 0.130 183);
+  --color-accent-2: oklch(88% 0.110 183);
   --color-accent-ink: oklch(16% 0.020 245);
-  --color-focus: oklch(80% 0.120 185);
-  --color-code: oklch(24% 0.014 245);
+  --color-focus: oklch(83% 0.130 183);
+  --color-code: oklch(10.5% 0.012 250);
   --color-code-rule: oklch(36% 0.016 245);
   --notion-gray: #8b949e;
   --notion-brown: #d6a78b;
@@ -141,20 +142,20 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-paper: oklch(15% 0.012 245);
-    --color-paper-2: oklch(24% 0.013 245);
-    --color-paper-3: oklch(28% 0.014 245);
-    --color-sheet: oklch(19% 0.012 245);
+    --color-paper: oklch(13.5% 0.014 250);
+    --color-paper-2: oklch(26% 0.018 250);
+    --color-paper-3: oklch(30% 0.018 250);
+    --color-sheet: oklch(19.5% 0.016 250);
     --color-ink: oklch(94% 0.008 245);
     --color-ink-2: oklch(87% 0.010 245);
     --color-muted: oklch(72% 0.014 245);
-    --color-rule: oklch(32% 0.014 240);
+    --color-rule: oklch(34% 0.018 250);
     --color-rule-2: oklch(62% 0.018 240);
-    --color-accent: oklch(80% 0.110 185);
-    --color-accent-2: oklch(86% 0.100 185);
+    --color-accent: oklch(83% 0.130 183);
+    --color-accent-2: oklch(88% 0.110 183);
     --color-accent-ink: oklch(16% 0.020 245);
-    --color-focus: oklch(80% 0.120 185);
-    --color-code: oklch(24% 0.014 245);
+    --color-focus: oklch(83% 0.130 183);
+    --color-code: oklch(10.5% 0.012 250);
     --color-code-rule: oklch(36% 0.016 245);
     --notion-gray: #8b949e;
     --notion-brown: #d6a78b;
