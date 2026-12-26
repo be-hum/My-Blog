@@ -6,7 +6,7 @@
   margin-inline: auto;
   padding: var(--space-xl) var(--gutter) 0;
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-columns: minmax(18rem, 3fr) minmax(0, 7fr);
   column-gap: var(--space-2xl);
   align-items: start;
 }
@@ -119,7 +119,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-lg);
+  column-gap: var(--space-md);
 }
 
 .tag {
@@ -144,6 +144,7 @@
 
 /* The sheet: the archive, set as a printed table */
 .sheet {
+  container-type: inline-size;
   min-width: 0;
   padding: var(--space-lg) var(--space-xl) var(--space-2xl);
   background: var(--color-sheet);
@@ -232,7 +233,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr) 11rem;
+  grid-template-columns: 3.5rem 9rem minmax(0, 1fr) 7.5rem;
   column-gap: var(--space-md);
   align-items: baseline;
   margin-inline: calc(-1 * var(--space-md));
@@ -256,6 +257,13 @@
   font-size: 1.0625rem;
   line-height: 1.45;
   letter-spacing: -0.015em;
+}
+
+.rowSeries {
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: break-word;
 }
 
 .rowTags {
@@ -296,6 +304,19 @@
   }
 }
 
+/* Where the sheet itself is narrow, the title takes its own line. */
+@container (max-width: 42rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2xs) var(--space-md);
+  }
+
+  .rowTitle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 40rem) {
   .layout {
     padding-top: var(--space-lg);
@@ -303,16 +324,6 @@
 
   .tag {
     min-height: 44px;
-  }
-
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2xs) var(--space-md);
-  }
-
-  .rowTitle {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 }
 

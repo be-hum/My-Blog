@@ -168,6 +168,7 @@ export default function PostList({
                     <time dateTime={post.date} className={styles.rowDate}>
                       {formatPostDate(post.date).slice(5)}
                     </time>
+                    <span className={styles.rowSeries}>{post.series}</span>
                     <h3 className={styles.rowTitle}>{post.title}</h3>
                     <span className={styles.rowTags}>{post.tags.join(', ')}</span>
                   </Link>
