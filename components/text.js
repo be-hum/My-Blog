@@ -69,6 +69,7 @@ export default function Text({ title, pageSlugMap }) {
           underline ? styles.underline : '',
         ].join(' ')}
         style={getColorStyle(color)}
+        data-inline-code={code ? '' : undefined}
         // eslint-disable-next-line react/no-array-index-key
         key={index}
       >

@@ -88,7 +88,7 @@
   border-left: var(--rule-hair) solid var(--color-muted);
 }
 
-.translateBtn:hover:not(:disabled) {
+.translateBtn:hover {
   color: var(--color-accent);
 }
 
@@ -96,13 +96,8 @@
   opacity: 0.8;
 }
 
-.translateBtn:disabled {
-  opacity: 0.55;
-  cursor: wait;
-}
-
 .translateBtnActive,
-.translateBtnActive:hover:not(:disabled) {
+.translateBtnActive:hover {
   color: var(--color-accent-ink);
   background: var(--color-accent);
 }
