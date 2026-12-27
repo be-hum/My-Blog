@@ -177,7 +177,7 @@ export default async function Page({ params }) {
           {headings.length >= 2 && <TableOfContents headings={headings} />}
 
           <article className={styles.container}>
-            <section className={styles.body}>
+            <section className={styles.body} data-post-body>
               {blocks.map((block) => (
                 <Fragment key={block.id}>{renderBlock(block, renderOptions)}</Fragment>
               ))}
