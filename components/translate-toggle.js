@@ -4,7 +4,7 @@ import {
   useCallback, useEffect, useRef, useState,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { TRANSLATE_TARGETS, needsTranslation } from '../lib/translation';
+import { TRANSLATE_TARGETS, hasKorean, needsTranslation } from '../lib/translation';
 import styles from './site-chrome.module.css';
 
 const STORAGE_KEY = 'translate-target';
@@ -102,18 +102,30 @@ export default function TranslateToggle() {
     const missing = new Set();
     let waiting = false;
 
-    collectTextNodes(root).forEach((node) => {
-      let record = recordsRef.current.get(node);
+    const nodes = collectTextNodes(root);
+    nodes.forEach((node) => {
+      const record = recordsRef.current.get(node);
       // A value we did not write came from React, so it is the new original.
       if (!record || record.shown !== node.nodeValue) {
-        record = { original: node.nodeValue, shown: node.nodeValue };
-        recordsRef.current.set(node, record);
+        recordsRef.current.set(node, { original: node.nodeValue, shown: node.nodeValue });
       }
+    });
 
+    // KO only touches posts written entirely in English. Anything the author
+    // wrote in Korean stays word for word, English passages included.
+    const isEnglishPost = () => {
+      const body = nodes.filter((node) => node.parentElement.closest('[data-post-body]'));
+      return body.length > 0
+        && !body.some((node) => hasKorean(recordsRef.current.get(node).original));
+    };
+    const canTranslate = lang === 'en' || (lang === 'ko' && isEnglishPost());
+
+    nodes.forEach((node) => {
+      const record = recordsRef.current.get(node);
       const { original } = record;
       let next = original;
       const isInlineCode = Boolean(node.parentElement.closest('[data-inline-code]'));
-      if (lang && needsTranslation(original, lang, isInlineCode)) {
+      if (canTranslate && needsTranslation(original, lang, isInlineCode)) {
         const key = `${lang}:${original}`;
         if (cacheRef.current.has(key)) next = cacheRef.current.get(key);
         else if (pendingRef.current.has(key)) waiting = true;
